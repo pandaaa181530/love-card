@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kapsul Nailong — Open When Digital Capsule 🦖💛</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Nunito (friendly rounded UI) & Lora (warm editorial letter font) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Nunito', 'sans-serif'],
+            serif: ['Lora', 'serif'],
+          },
+          colors: {
+            cream: {
+              50: '#FFFDF5',
+              100: '#FFF9E6',
+              200: '#FEF0C7',
+            },
+            nailong: {
+              yellow: '#FFD93D',
+              gold: '#FACC15',
+              amber: '#D97706',
+              brown: '#92400E',
+              espresso: '#3E2723',
+              blush: '#FB7185',
+              blushLight: '#FFE4E6',
+            }
+          },
+          boxShadow: {
+            'tactile': '0 4px 0 0 #92400E',
+            'tactile-sm': '0 2px 0 0 #92400E',
+            'tactile-lg': '0 6px 0 0 #92400E',
+            'soft-warm': '0 10px 25px -5px rgba(217, 119, 6, 0.14)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FFFDF5;
+      color: #3E2723;
+      background-image: radial-gradient(#FDE68A 1px, transparent 1px);
+      background-size: 24px 24px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Tactile button press effect */
+    .btn-tactile {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+    }
+    .btn-tactile:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 0 #92400E !important;
+    }
+
+    /* Nailong gentle idle bounce & wiggle */
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(1.5deg); }
+    }
+    .animate-float {
+      animation: floatSoft 3.4s ease-in-out infinite;
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-6deg) scale(1.04); }
+      50% { transform: rotate(6deg) scale(1.06); }
+      75% { transform: rotate(-3deg) scale(1.02); }
+    }
+    .animate-wiggle {
+      animation: wiggle 0.5s ease-in-out;
+    }
+
+    /* Floating hearts particle animation */
+    @keyframes floatHeartUp {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(0.7) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-130px) scale(1.35) rotate(18deg);
+      }
+    }
+    .floating-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      animation: floatHeartUp 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Audio waveform equalizer bars */
+    @keyframes eqBar {
+      0%, 100% { height: 22%; }
+      50% { height: 95%; }
+    }
+    .eq-playing .eq-bar {
+      animation: eqBar 0.7s ease-in-out infinite;
+    }
+
+    /* Breathing circle animation for midnight card */
+    @keyframes breatheCycle {
+      0%, 100% { transform: scale(0.78); opacity: 0.65; }
+      35%, 65% { transform: scale(1.18); opacity: 1; }
+    }
+    .breathe-orb {
+      animation: breatheCycle 12s ease-in-out infinite;
+    }
+
+    /* Shake error animation for PIN */
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake {
+      animation: shakeX 0.36s ease-in-out;
+    }
+
+    /* Full Energy Nailong Love Doll Celebration Animations */
+    @keyframes popInLove {
+      0% { transform: scale(0.35) rotate(-10deg); opacity: 0; }
+      60% { transform: scale(1.12) rotate(4deg); opacity: 1; }
+      82% { transform: scale(0.96) rotate(-2deg); }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .animate-pop-love {
+      animation: popInLove 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes loveDollBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-7px) scale(1.04); }
+    }
+    .animate-love-doll {
+      animation: loveDollBounce 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseHeartBeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.14); }
+      45% { transform: scale(0.98); }
+      65% { transform: scale(1.1); }
+    }
+    .animate-heartbeat {
+      transform-origin: 52px 66px;
+      animation: pulseHeartBeat 1.35s ease-in-out infinite;
+    }
+
+    @keyframes sparkleTwinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.75) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.2) rotate(20deg); }
+    }
+    .animate-sparkle-1 { transform-origin: 20px 26px; animation: sparkleTwinkle 1.6s ease-in-out infinite; }
+    .animate-sparkle-2 { transform-origin: 84px 24px; animation: sparkleTwinkle 1.6s ease-in-out 0.5s infinite; }
+    .animate-sparkle-3 { transform-origin: 86px 56px; animation: sparkleTwinkle 1.6s ease-in-out 1s infinite; }
+
+    /* Big Heart to "I Love U" Fullscreen Overlay Animations */
+    @keyframes bigHeartSequence {
+      0% { transform: scale(0.15) rotate(-8deg); opacity: 0; }
+      22% { transform: scale(1.18) rotate(3deg); opacity: 1; }
+      38% { transform: scale(0.95) rotate(-2deg); opacity: 1; }
+      55% { transform: scale(1.12) rotate(0deg); opacity: 1; }
+      75% { transform: scale(1.02); opacity: 1; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .animate-big-heart-stage {
+      animation: bigHeartSequence 2.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes loveTextReveal {
+      0% { transform: scale(0.6) translateY(14px); opacity: 0; }
+      25% { transform: scale(1.06) translateY(0); opacity: 1; }
+      80% { transform: scale(1) translateY(0); opacity: 1; }
+      100% { transform: scale(0.95) translateY(-10px); opacity: 0; }
+    }
+    .animate-love-text-stage {
+      animation: loveTextReveal 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Custom scrollbar hide for horizontal pills */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+
+<body class="min-h-screen font-sans antialiased selection:bg-nailong-yellow selection:text-nailong-espresso">
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+  <!-- ==================== FULLSCREEN BIG HEART -> I LOVE U OVERLAY ==================== -->
+  <div id="love-splash-overlay" class="fixed inset-0 z-[120] hidden items-center justify-center bg-nailong-espresso/75 backdrop-blur-sm pointer-events-none px-4">
+    <div id="love-splash-stage" class="flex flex-col items-center justify-center text-center"></div>
+  </div>
+
+  <!-- ==================== 1. PASSCODE GATE SCREEN ==================== -->
+  <section id="passcode-screen" class="min-h-screen flex flex-col items-center justify-center px-4 py-8 transition-all duration-500">
+    <div class="w-full max-w-sm bg-cream-100 border-2 border-nailong-brown rounded-3xl p-6 shadow-tactile-lg text-center relative overflow-hidden">
+      <!-- Decorative corner badges -->
+      <div class="absolute -top-6 -right-6 w-20 h-20 bg-nailong-yellow/40 rounded-full"></div>
+      <div class="absolute -bottom-6 -left-6 w-16 h-16 bg-nailong-blushLight rounded-full"></div>
+
+      <!-- Nailong Security Guard SVG -->
+      <div class="w-28 h-28 mx-auto mb-2 animate-float" id="gate-mascot"></div>
+
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-nailong-yellow/60 border border-nailong-brown text-nailong-espresso mb-2">
+        🔒 RUANG RAHASIA KITA
+      </span>
+      <h1 class="text-xl font-black tracking-tight text-nailong-espresso">Kapsul Waktu Nailong</h1>
+      <p class="text-xs text-nailong-brown/90 font-semibold mt-1">
+        Masukkan 6-digit tanggal spesial kita buat buka kapsulnya ya!
+      </p>
+
+      <!-- PIN Hint -->
+      <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
+        <span class="text-[11px] font-bold bg-white border border-nailong-amber/40 text-nailong-brown px-2.5 py-1 rounded-full">
+          Hint PIN: <strong class="text-nailong-espresso">181530</strong>
+        </span>
+      </div>
+
+      <!-- PIN Dots Indicator -->
+      <div id="pin-dots" class="flex justify-center gap-3.5 my-5">
+        <div class="pin-dot w-4 h-4 rounded-full border-2 border-nailong-brown bg-white transition-all duration-200"></div>
+        <div class="pin-dot w-4 h-4 rounded-full border-2 border-nailong-brown bg-white transition-all duration-200"></div>
+        <div class="pin-dot w-4 h-4 rounded-full border-2 border-nailong-brown bg-white transition-all duration-200"></div>
+        <div class="pin-dot w-4 h-4 rounded-full border-2 border-nailong-brown bg-white transition-all duration-200"></div>
+        <div class="pin-dot w-4 h-4 rounded-full border-2 border-nailong-brown bg-white transition-all duration-200"></div>
+        <div class="pin-dot w-4 h-4 rounded-full border-2 border-nailong-brown bg-white transition-all duration-200"></div>
+      </div>
+
+      <!-- Custom Tactile Keypad -->
+      <div class="grid grid-cols-3 gap-2.5 max-w-[250px] mx-auto">
+        <button onclick="pressPin('1')" class="btn-tactile h-12 rounded-2xl bg-white border-2 border-nailong-brown shadow-tactile-sm font-black text-lg hover:bg-nailong-yellow/30">1</button>
+        <button onclick="pressPin('2')" class="btn-tactile h-12 rounded-2xl bg-white border-2 border-nailong-brown shadow-tactile-sm font-black text-lg hover:bg-nailong-yellow/30">2</button>
+        <button onclick="pressPin('3')" class="btn-tactile h-12 rounded-2xl bg-white border-2 border-nailong-brown shadow-tactile-sm font-black text-lg hover:bg-nailong-yellow/30">3</button>
+        <button onclick="pressPin('4')" class="btn-tactile h-12 rounded-2xl bg-white border-2 border-nailong-brown shadow-tactile-sm font-black text-lg hover:bg-nailong-yellow/30">4</button>
+        <button onclick="pressPin('5')" class="btn-tactile h-12 rounded-2xl bg-white border-2 border-nailong-brown shadow-tactile-sm font-black text-lg hover:bg-nailong-yellow/30">5</button>
+        <button onclick="pressPin('6')" class="btn-tactile h-12 rounded-2xl bg-white border-2 border-nailong-brown shadow-tactile-sm font-black text-lg hover:bg-nailong-yellow/30">6</button>
+        <button onclick="pressPin('7')" class="btn-tactile h-12 rounded-2xl bg-white border-2 border-nailong-brown shadow-tactile-sm font-black text-lg hover:bg-nailong-yellow/30">7</button>
+        <button onclick="pressPin('8')" class="btn-tactile h-12 rounded-2xl bg-white border-2 border-nailong-brown shadow-tactile-sm font-black text-lg hover:bg-nailong-yellow/30">8</button>
+        <button onclick="pressPin('9')" class="btn-tactile h-12 rounded-2xl bg-white border-2 border-nailong-brown shadow-tactile-sm font-black text-lg hover:bg-nailong-yellow/30">9</button>
+        <button onclick="clearPin()" class="btn-tactile h-12 rounded-2xl bg-nailong-blushLight border-2 border-nailong-brown shadow-tactile-sm font-extrabold text-xs text-rose-800">C</button>
+        <button onclick="pressPin('0')" class="btn-tactile h-12 rounded-2xl bg-white border-2 border-nailong-brown shadow-tactile-sm font-black text-lg hover:bg-nailong-yellow/30">0</button>
+        <button onclick="backspacePin()" class="btn-tactile h-12 rounded-2xl bg-cream-200 border-2 border-nailong-brown shadow-tactile-sm font-black text-base">⌫</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. MAIN CAPSULE DASHBOARD ==================== -->
+  <main id="dashboard-screen" class="hidden max-w-2xl mx-auto px-4 pt-5 pb-16 transition-opacity duration-500">
+
+    <!-- Top Status Bar -->
+    <header class="flex items-center justify-between gap-2 mb-4">
+      <div class="inline-flex items-center gap-2 bg-white border-2 border-nailong-brown px-3.5 py-1.5 rounded-full shadow-tactile-sm">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 border border-nailong-brown"></span>
+        <span id="progress-text" class="text-xs font-extrabold tracking-tight">0 / 6 Kapsul Terbuka</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="resetAllProgress()" title="Reset demo progress" class="btn-tactile text-xs font-bold bg-white hover:bg-cream-200 border-2 border-nailong-brown px-3 py-1.5 rounded-full shadow-tactile-sm">
+          ↻ Reset
+        </button>
+        <button onclick="lockScreenAgain()" title="Kunci kembali" class="btn-tactile text-xs font-bold bg-nailong-yellow hover:bg-nailong-gold border-2 border-nailong-brown px-3 py-1.5 rounded-full shadow-tactile-sm">
+          🔒 Kunci
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero Nailong Interactive Companion Banner -->
+    <section onclick="pokeNailongCompanion()" class="cursor-pointer select-none bg-gradient-to-br from-nailong-yellow via-[#FFE066] to-[#FDE047] border-2 border-nailong-brown rounded-3xl p-4 sm:p-5 shadow-tactile mb-6 relative overflow-hidden group">
+      <div class="flex items-center gap-3.5 sm:gap-5">
+        <div id="hero-mascot" class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 animate-float"></div>
+        <div class="flex-1 min-w-0">
+          <div class="inline-flex items-center gap-1 bg-white/90 border border-nailong-brown px-2.5 py-0.5 rounded-full text-[11px] font-extrabold text-nailong-brown mb-1.5">
+            <span>✨ TAP NAILONG BUAT QUOTE</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-black leading-snug text-nailong-espresso">
+            Hai Sayang, Selamat Datang di Kapsul Nailong 💛
+          </h1>
+          <div id="nailong-speech-bubble" class="mt-2 bg-white/95 border border-nailong-brown rounded-2xl rounded-tl-sm px-3.5 py-2 text-xs sm:text-sm font-bold text-nailong-espresso shadow-sm transition-all">
+            "Aku ditugasin Mas buat jagain surat-surat kecil ini. Buka sesuai mood kamu hari ini ya, rawr~ 🦖"
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mood Category Filter Pills -->
+    <nav aria-label="Filter mood kapsul" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-5">
+      <button data-filter="all" onclick="setFilter('all')" class="filter-pill btn-tactile shrink-0 px-4 py-2 rounded-full text-xs font-extrabold border-2 border-nailong-brown bg-nailong-espresso text-cream-50 shadow-tactile-sm">
+        Semua (6)
+      </button>
+      <button data-filter="kangen" onclick="setFilter('kangen')" class="filter-pill btn-tactile shrink-0 px-4 py-2 rounded-full text-xs font-extrabold border-2 border-nailong-brown bg-white text-nailong-espresso shadow-tactile-sm">
+        💌 Lagi Kangen
+      </button>
+      <button data-filter="semangat" onclick="setFilter('semangat')" class="filter-pill btn-tactile shrink-0 px-4 py-2 rounded-full text-xs font-extrabold border-2 border-nailong-brown bg-white text-nailong-espresso shadow-tactile-sm">
+        ⚡ Butuh Semangat
+      </button>
+      <button data-filter="lapar" onclick="setFilter('lapar')" class="filter-pill btn-tactile shrink-0 px-4 py-2 rounded-full text-xs font-extrabold border-2 border-nailong-brown bg-white text-nailong-espresso shadow-tactile-sm">
+        🍔 Lagi Lapar / Bad Mood
+      </button>
+      <button data-filter="spesial" onclick="setFilter('spesial')" class="filter-pill btn-tactile shrink-0 px-4 py-2 rounded-full text-xs font-extrabold border-2 border-nailong-brown bg-white text-nailong-espresso shadow-tactile-sm">
+        🎁 Spesial
+      </button>
+    </nav>
+
+    <!-- Envelope Cards Grid -->
+    <section id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <!-- Cards injected dynamically by JS -->
+    </section>
+
+    <!-- Footer Note -->
+    <footer class="mt-10 text-center text-xs font-bold text-nailong-brown/80">
+      Dibuat khusus dengan ☕ & 💛 — Prototipe Kapsul Digital Nailong
+    </footer>
+  </main>
+
+  <!-- ==================== 3. CAPSULE LETTER MODAL SHEET ==================== -->
+  <div id="capsule-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-nailong-espresso/60 backdrop-blur-xs p-0 sm:p-4 transition-opacity duration-200">
+    <div id="modal-panel" class="w-full max-w-lg max-h-[92vh] overflow-y-auto bg-cream-50 border-t-2 sm:border-2 border-nailong-brown rounded-t-3xl sm:rounded-3xl shadow-2xl transform translate-y-4 sm:translate-y-0 transition-all duration-300">
+      <!-- Modal Dynamic Content -->
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. CUSTOM SVG NAILONG MASCOT FACTORY
+       Generates cute chubby yellow dino SVGs with distinct expressions
+       ========================================================================= */
+    function getNailongSVG(mood = 'happy', sizeClass = 'w-full h-full') {
+      // Base Nailong chubby body, creamy belly, head spikes, rosy cheeks
+      let eyes = '';
+      let mouth = '';
+      let extra = '';
+
+      switch (mood) {
+        case 'guard': // Holding tiny key/shield
+          eyes = `
+            <circle cx="42" cy="44" r="3.8" fill="#3E2723"/>
+            <circle cx="43.2" cy="42.8" r="1.3" fill="#FFF"/>
+            <circle cx="62" cy="44" r="3.8" fill="#3E2723"/>
+            <circle cx="63.2" cy="42.8" r="1.3" fill="#FFF"/>
+          `;
+          mouth = `<path d="M48 51 Q52 55 56 51" stroke="#3E2723" stroke-width="2.5" stroke-linecap="round" fill="none"/>`;
+          extra = `
+            <!-- Tiny Golden Key -->
+            <circle cx="80" cy="66" r="6" fill="#FACC15" stroke="#92400E" stroke-width="2"/>
+            <circle cx="80" cy="66" r="2" fill="#FFFDF5"/>
+            <path d="M80 72 L80 84 M80 79 L85 79 M80 83 L84 83" stroke="#92400E" stroke-width="2.5" stroke-linecap="round"/>
+          `;
+          break;
+
+        case 'angry':
+          eyes = `
+            <path d="M36 37 L47 42 M68 37 L57 42" stroke="#3E2723" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M38 45 Q42 42 46 45 M58 45 Q62 42 66 45" stroke="#3E2723" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+          `;
+          mouth = `<path d="M46 55 Q52 48 58 55" stroke="#3E2723" stroke-width="2.8" stroke-linecap="round" fill="none"/>`;
+          break;
+
+        case 'love': // Blushing with hearts
+          eyes = `
+            <path d="M37 44 Q42 38 47 44" stroke="#3E2723" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+            <path d="M57 44 Q62 38 67 44" stroke="#3E2723" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+          `;
+          mouth = `<path d="M47 50 Q52 57 57 50 Z" fill="#FB7185" stroke="#3E2723" stroke-width="2"/>`;
+          extra = `
+            <path d="M22 26 C22 22 27 22 27 26 C27 22 32 22 32 26 C32 30 27 34 27 34 C27 34 22 30 22 26 Z" fill="#FB7185"/>
+            <path d="M74 22 C74 19 78 19 78 22 C78 19 82 19 82 22 C82 25 78 28 78 28 C78 28 74 25 74 22 Z" fill="#FB7185"/>
+          `;
+          break;
+
+        case 'sleepy': // Nightcap & Zzz
+          eyes = `
+            <path d="M38 45 Q42 48 46 45" stroke="#3E2723" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <path d="M58 45 Q62 48 66 45" stroke="#3E2723" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          `;
+          mouth = `<circle cx="52" cy="52" r="2.8" fill="#FB7185" stroke="#3E2723" stroke-width="1.8"/>`;
+          extra = `
+            <!-- Sleepy Nightcap -->
+            <path d="M36 25 Q52 8 74 22 L66 28 Z" fill="#818CF8" stroke="#3E2723" stroke-width="2"/>
+            <circle cx="76" cy="22" r="3.5" fill="#FFF" stroke="#3E2723" stroke-width="1.8"/>
+            <text x="74" y="38" font-size="10" font-weight="900" fill="#6366F1">zZ</text>
+          `;
+          break;
+
+        case 'hungry': // Sparkling eyes holding a burger/boba
+          eyes = `
+            <circle cx="42" cy="44" r="4.2" fill="#3E2723"/>
+            <circle cx="40.8" cy="42.5" r="1.6" fill="#FFF"/>
+            <circle cx="43.5" cy="45.2" r="0.9" fill="#FFF"/>
+            <circle cx="62" cy="44" r="4.2" fill="#3E2723"/>
+            <circle cx="60.8" cy="42.5" r="1.6" fill="#FFF"/>
+            <circle cx="63.5" cy="45.2" r="0.9" fill="#FFF"/>
+          `;
+          mouth = `<path d="M46 50 Q52 58 58 50" stroke="#3E2723" stroke-width="2.5" stroke-linecap="round" fill="#FB7185"/>`;
+          extra = `
+            <!-- Cute Boba Cup -->
+            <rect x="72" y="58" width="14" height="18" rx="3" fill="#FDE68A" stroke="#3E2723" stroke-width="2"/>
+            <line x1="79" y1="51" x2="79" y2="58" stroke="#3E2723" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="76" cy="72" r="1.5" fill="#3E2723"/>
+            <circle cx="81" cy="72" r="1.5" fill="#3E2723"/>
+            <circle cx="78.5" cy="69" r="1.5" fill="#3E2723"/>
+          `;
+          break;
+
+        case 'cool': // Sunglasses / Anniversary special
+          eyes = `
+            <rect x="33" y="39" width="16" height="9" rx="3" fill="#3E2723"/>
+            <rect x="55" y="39" width="16" height="9" rx="3" fill="#3E2723"/>
+            <line x1="49" y1="42" x2="55" y2="42" stroke="#3E2723" stroke-width="2.5"/>
+            <line x1="36" y1="41" x2="41" y2="46" stroke="#FFF" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="58" y1="41" x2="63" y2="46" stroke="#FFF" stroke-width="1.5" stroke-linecap="round"/>
+          `;
+          mouth = `<path d="M47 52 Q53 56 58 51" stroke="#3E2723" stroke-width="2.5" stroke-linecap="round" fill="none"/>`;
+          extra = `
+            <!-- Crown -->
+            <path d="M42 22 L45 14 L52 20 L59 14 L62 22 Z" fill="#FACC15" stroke="#92400E" stroke-width="2" stroke-linejoin="round"/>
+          `;
+          break;
+
+        case 'lovedoll': // Cute Nailong doll hugging a big glowing pink heart with sparkles
+          return `
+            <svg viewBox="0 0 104 102" class="${sizeClass}" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Soft Warm Aura Behind Doll -->
+              <circle cx="52" cy="54" r="42" fill="#FFE4E6" opacity="0.65"/>
+              <circle cx="52" cy="54" r="33" fill="#FEF08A" opacity="0.55"/>
+
+              <!-- Twinkling Sparkle Stars -->
+              <path class="animate-sparkle-1" d="M20 19 L21.8 24.2 L27 26 L21.8 27.8 L20 33 L18.2 27.8 L13 26 L18.2 24.2 Z" fill="#FACC15" stroke="#92400E" stroke-width="1.2" stroke-linejoin="round"/>
+              <path class="animate-sparkle-2" d="M84 17 L85.6 21.8 L90.5 23.5 L85.6 25.2 L84 30 L82.4 25.2 L77.5 23.5 L82.4 21.8 Z" fill="#FB7185" stroke="#92400E" stroke-width="1.2" stroke-linejoin="round"/>
+              <path class="animate-sparkle-3" d="M86 51 L87.2 54.5 L90.8 55.8 L87.2 57.1 L86 60.6 L84.8 57.1 L81.2 55.8 L84.8 54.5 Z" fill="#FACC15" stroke="#92400E" stroke-width="1.1" stroke-linejoin="round"/>
+
+              <!-- Tiny Floating Mini Hearts -->
+              <path d="M16 47 C16 44 20 44 20 47 C20 44 24 44 24 47 C24 50.5 20 53.5 20 53.5 C20 53.5 16 50.5 16 47 Z" fill="#FB7185"/>
+              <path d="M77 38 C77 35.5 80 35.5 80 38 C80 35.5 83 35.5 83 38 C83 40.8 80 43.2 80 43.2 C80 43.2 77 40.8 77 38 Z" fill="#F43F5E"/>
+
+              <!-- Tiny Tail -->
+              <path d="M24 73 Q12 69 15 61 Q20 63 27 65" fill="#FFD93D" stroke="#3E2723" stroke-width="2.5" stroke-linejoin="round"/>
+
+              <!-- Head Spikes -->
+              <path d="M46 22 L52 13 L58 22" fill="#F59E0B" stroke="#3E2723" stroke-width="2.3" stroke-linejoin="round"/>
+              <path d="M34 26 L37 18 L43 23" fill="#F59E0B" stroke="#3E2723" stroke-width="2.3" stroke-linejoin="round"/>
+
+              <!-- Chubby Plush Dino Body & Head -->
+              <path d="M30 43 C30 27 40 21 52 21 C64 21 74 27 74 43 C74 50 71 54 75 62 C79 71 75 86 52 86 C29 86 25 71 29 62 C33 54 30 50 30 43 Z" fill="#FFD93D" stroke="#3E2723" stroke-width="2.6"/>
+
+              <!-- Happy Curved Closed Eyes -->
+              <path d="M36 42 Q41.5 35.5 47 42" stroke="#3E2723" stroke-width="2.9" stroke-linecap="round" fill="none"/>
+              <path d="M57 42 Q62.5 35.5 68 42" stroke="#3E2723" stroke-width="2.9" stroke-linecap="round" fill="none"/>
+
+              <!-- Extra Glowing Rosy Cheeks -->
+              <ellipse cx="35" cy="47.5" rx="5.2" ry="3.2" fill="#FB7185" opacity="0.88"/>
+              <ellipse cx="69" cy="47.5" rx="5.2" ry="3.2" fill="#FB7185" opacity="0.88"/>
+              <line x1="33" y1="47.5" x2="35" y2="45.8" stroke="#FFF" stroke-width="1.3" stroke-linecap="round"/>
+              <line x1="67" y1="47.5" x2="69" y2="45.8" stroke="#FFF" stroke-width="1.3" stroke-linecap="round"/>
+
+              <!-- Joyful Cat-like / Heart Smile -->
+              <path d="M47 48 Q52 54.5 57 48 Z" fill="#FB7185" stroke="#3E2723" stroke-width="2" stroke-linejoin="round"/>
+
+              <!-- Big Beating Pink Plush Heart Held in Front -->
+              <g class="animate-heartbeat">
+                <path d="M52 81 C52 81 35 69.5 35 59.5 C35 53.5 40 50 45.5 50 C48.8 50 51 51.8 52 54 C53 51.8 55.2 50 58.5 50 C64 50 69 53.5 69 59.5 C69 69.5 52 81 52 81 Z" fill="#FB7185" stroke="#3E2723" stroke-width="2.4" stroke-linejoin="round"/>
+                <!-- Heart Glossy Highlight -->
+                <path d="M40.5 56.5 Q42.5 53.5 45.5 54" stroke="#FFF" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+              </g>
+
+              <!-- Chubby Plush Arms Hugging the Heart -->
+              <path d="M30 57 Q34 65 42 64 Q44 60 36 53" fill="#FFD93D" stroke="#3E2723" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M74 57 Q70 65 62 64 Q60 60 68 53" fill="#FFD93D" stroke="#3E2723" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- Cute Feet -->
+              <ellipse cx="40" cy="87" rx="7" ry="4.5" fill="#FFD93D" stroke="#3E2723" stroke-width="2.4"/>
+              <ellipse cx="64" cy="87" rx="7" ry="4.5" fill="#FFD93D" stroke="#3E2723" stroke-width="2.4"/>
+            </svg>
+          `;
+
+        default: // 'happy' waving
+          eyes = `
+            <circle cx="42" cy="44" r="3.8" fill="#3E2723"/>
+            <circle cx="43.2" cy="42.8" r="1.3" fill="#FFF"/>
+            <circle cx="62" cy="44" r="3.8" fill="#3E2723"/>
+            <circle cx="63.2" cy="42.8" r="1.3" fill="#FFF"/>
+          `;
+          mouth = `<path d="M47 50 Q52 56 57 50" stroke="#3E2723" stroke-width="2.5" stroke-linecap="round" fill="none"/>`;
+          extra = `
+            <path d="M80 38 L84 34 M83 43 L88 42" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/>
+          `;
+      }
+
+      return `
+        <svg viewBox="0 0 104 100" class="${sizeClass}" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Tiny Tail -->
+          <path d="M24 72 Q12 68 15 60 Q20 62 27 64" fill="#FFD93D" stroke="#3E2723" stroke-width="2.5" stroke-linejoin="round"/>
+          <!-- Head Spikes -->
+          <path d="M46 23 L52 14 L58 23" fill="#F59E0B" stroke="#3E2723" stroke-width="2.3" stroke-linejoin="round"/>
+          <path d="M34 27 L37 19 L43 24" fill="#F59E0B" stroke="#3E2723" stroke-width="2.3" stroke-linejoin="round"/>
+          <!-- Chubby Dino Body & Head -->
+          <path d="M30 44 C30 28 40 22 52 22 C64 22 74 28 74 44 C74 51 71 55 75 63 C79 72 75 86 52 86 C29 86 25 72 29 63 C33 55 30 51 30 44 Z" fill="#FFD93D" stroke="#3E2723" stroke-width="2.6"/>
+          <!-- Creamy Belly Patch -->
+          <ellipse cx="52" cy="70" rx="14" ry="12" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.5"/>
+          <!-- Belly Stripes -->
+          <path d="M45 66 Q52 68 59 66" stroke="#FCD34D" stroke-width="2" stroke-linecap="round"/>
+          <path d="M44 72 Q52 74 60 72" stroke="#FCD34D" stroke-width="2" stroke-linecap="round"/>
+          <!-- Chubby Arms -->
+          <path d="M31 58 Q22 54 25 48 Q29 47 34 53" fill="#FFD93D" stroke="#3E2723" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M73 58 Q82 52 79 46 Q75 45 70 53" fill="#FFD93D" stroke="#3E2723" stroke-width="2.4" stroke-linecap="round"/>
+          <!-- Cute Feet -->
+          <ellipse cx="40" cy="87" rx="7" ry="4.5" fill="#FFD93D" stroke="#3E2723" stroke-width="2.4"/>
+          <ellipse cx="64" cy="87" rx="7" ry="4.5" fill="#FFD93D" stroke="#3E2723" stroke-width="2.4"/>
+          <!-- Rosy Cheeks -->
+          <ellipse cx="36" cy="49" rx="4.2" ry="2.6" fill="#FB7185" opacity="0.75"/>
+          <ellipse cx="68" cy="49" rx="4.2" ry="2.6" fill="#FB7185" opacity="0.75"/>
+          ${eyes}
+          ${mouth}
+          ${extra}
+        </svg>
+      `;
+    }
+
+    /* =========================================================================
+       2. CAPSULE DATA & CONFIGURATION
+       ========================================================================= */
+    const CORRECT_PIN = '181530';
+
+    const NAILONG_QUOTES = [
+      '"Jangan lupa minum air putih hari ini ya, biar nggak lemes kayak dino kehabisan baterai! 💧"',
+      '"Kata Mas, senyum kamu itu favoritnya dia nomor satu sedunia. Rawr~ 💛"',
+      '"Kalau hari ini berat, istirahat sebentar nggak apa-apa kok. Nailong temenin di sini! 🦖"',
+      '"Psst... ada kupon traktiran tersembunyi di kartu Lagi Lapar lho! 🍔✨"',
+      '"Kamu udah hebat banget hari ini. Sini Nailong kasih pelukan virtual! 🤗"'
+    ];
+
+    const GACHA_OPTIONS = [
+      { title: 'Ice Chocolate + Toast Hangat', desc: 'Cocok buat naikin mood instan sambil ngobrol santai.', emoji: '🍫🍞' },
+      { title: 'Night Ride Keliling Kota', desc: 'Angin malam, musik pelan, dan mampir beli cemilan pinggir jalan.', emoji: '🛵🌃' },
+      { title: 'Bebas Pilih Makan Tanpa Debat', desc: 'Kamu yang tunjuk tempatnya, aku yang nyetir & bayarin!', emoji: '🍜👑' },
+      { title: 'Coffee Date & Foto Photobooth', desc: 'Ngopi sore lucu terus cetak foto berdua buat disimpan di dompet.', emoji: '☕📸' },
+      { title: 'Movie Marathon + Camilan Lengkap', desc: 'Pilih film favorit kamu, aku siapin bantal & jajanannya.', emoji: '🎬🍿' }
+    ];
+
+    const CAPSULES = [
+      {
+        id: 'kangen',
+        category: 'kangen',
+        tag: 'Lagi Kangen',
+        title: 'Buka saat kamu lagi kangen',
+        subtitle: 'Ada pelukan virtual & rekaman suara kecil buat kamu.',
+        mood: 'love',
+        accentBg: 'bg-rose-50',
+        badgeColor: 'bg-nailong-blushLight text-rose-900',
+        dateLabel: 'Kapan pun jarak terasa jauh',
+        letter: [
+          'Hai sayang,',
+          'Kalau kamu lagi buka kapsul ini, berarti hari ini rasa kangennya lagi numpuk ya? Maaf ya kalau di jam-jam sibuk aku belum bisa langsung ada di sebelah kamu.',
+          'Tarik napas pelan, dengerin petikan gitar kecil di bawah ini, dan inget kalau di ujung hari nanti, kamu selalu jadi rumah yang paling aku tuju.'
+        ],
+        interactiveType: 'hug-and-audio'
+      },
+      {
+        id: 'capek',
+        category: 'semangat',
+        tag: 'Butuh Semangat',
+        title: 'Buka saat lagi capek kuliah / kerja',
+        subtitle: 'Isi ulang baterai energi kamu bareng Nailong.',
+        mood: 'happy',
+        accentBg: 'bg-amber-50',
+        badgeColor: 'bg-nailong-yellow/60 text-nailong-espresso',
+        dateLabel: 'Mode Recharge Energi',
+        letter: [
+          'Semangat terus ya, orang hebatku!',
+          'Aku tahu beberapa hari ini jadwal kamu padat banget dan pikiran kamu pasti lagi penuh. Nggak apa-apa kalau sekarang ngerasa lelah—kamu manusia, bukan robot.',
+          'Nggak usah buru-buru nyelesein semuanya sekaligus. Satu langkah kecil hari ini aja udah cukup bikin aku bangga sama kamu.'
+        ],
+        interactiveType: 'energy-tapper'
+      },
+      {
+        id: 'lapar',
+        category: 'lapar',
+        tag: 'Lagi Lapar / Bad Mood',
+        title: 'Buka saat lagi bad mood atau lapar',
+        subtitle: 'Putar Gacha Ide Kencan & klaim kupon traktiran!',
+        mood: 'hungry',
+        accentBg: 'bg-orange-50',
+        badgeColor: 'bg-orange-200/80 text-orange-950',
+        dateLabel: 'Darurat Perut Keroncongan',
+        letter: [
+          'Peringatan Darurat dari Nailong!',
+          'Bad mood itu 80% obatnya adalah makanan enak dan jalan-jalan sebentar biar pikiran segar lagi. Jangan dipendem sendirian ya.',
+          'Coba putar mesin Gacha di bawah ini, terus langsung klaim kuponnya biar aku langsung meluncur!'
+        ],
+        interactiveType: 'gacha-voucher'
+      },
+      {
+        id: 'tidur',
+        category: 'semangat',
+        tag: 'Butuh Semangat',
+        title: 'Buka saat susah tidur tengah malam',
+        subtitle: 'Panduan napas tenang & pengantar tidur hangat.',
+        mood: 'sleepy',
+        accentBg: 'bg-indigo-50',
+        badgeColor: 'bg-indigo-100 text-indigo-950',
+        dateLabel: '00:00 — Mode Malam Tenang',
+        letter: [
+          'Ssst... udah malam, waktunya istirahat.',
+          'Taruh dulu semua kekhawatiran tentang besok di luar pintu kamar ya. Hari ini sudah selesai, dan kamu sudah melewati semuanya dengan baik.',
+          'Ikuti lingkaran napas di bawah ini pelan-pelan sampai mata kamu terasa berat. Selamat tidur sayang, mimpi indah.'
+        ],
+        interactiveType: 'breathing-guide',
+        isNightTheme: true
+      },
+      {
+        id: 'debat',
+        category: 'kangen',
+        tag: 'Lagi Kangen',
+        title: 'Buka saat kita habis beda pendapat',
+        subtitle: 'Pengingat kecil kalau kita selalu ada di tim yang sama.',
+        mood: 'love',
+        accentBg: 'bg-amber-50',
+        badgeColor: 'bg-nailong-blushLight text-rose-900',
+        dateLabel: 'Gencatan Senjata 🤍',
+        letter: [
+          'Sayang, dengerin aku sebentar ya...',
+          'Kadang ego atau capek bikin nada bicara kita sama-sama tinggi. Tapi satu hal yang nggak pernah berubah: aku jauh lebih sayang kamu daripada rasa ingin menang argumen.',
+          'Yuk turunkan ego pelan-pelan, tarik napas, dan baikan lagi. Aku selalu di pihak kamu.'
+        ],
+        interactiveType: 'pinky-promise'
+      },
+      {
+        id: 'anniversary',
+        category: 'spesial',
+        tag: 'Spesial',
+        title: 'Buka saat Anniversary / Hari Spesial',
+        subtitle: 'Kapsul waktu terkunci khusus untuk momen spesial kita.',
+        mood: 'cool',
+        accentBg: 'bg-yellow-50',
+        badgeColor: 'bg-nailong-yellow text-nailong-espresso',
+        dateLabel: 'Kapsul Utama • Time-Locked',
+        isTimeLocked: true,
+        letter: [
+          'Selamat Hari Spesial Kita, Sayang! 🎉💛',
+          'Terima kasih sudah bertahan, bertumbuh, ketawa bareng, dan saling nemenin sejauh ini. Setiap hari sama kamu selalu jadi bagian favorit dalam hidup aku.',
+          'Semoga ke depannya masih banyak tempat baru yang kita datangi, makanan enak yang kita coba, dan mimpi-mimpi yang kita wujudkan berdua. I love you!'
+        ],
+        interactiveType: 'grand-finale'
+      }
+    ];
+
+    /* =========================================================================
+       3. APPLICATION STATE (PERSISTED IN LOCALSTORAGE)
+       ========================================================================= */
+    const STORAGE_KEY = 'nailong_capsule_state_v1';
+
+    let appState = {
+      unlockedGate: false,
+      openedIds: [],
+      energyLevel: 30,
+      voucherRedeemed: false,
+      voucherTimestamp: null,
+      pinkyPromised: false,
+      anniversaryPreviewUnlocked: false,
+      selectedGacha: GACHA_OPTIONS[0],
+      customCravingInput: ''
+    };
+
+    let currentPin = '';
+    let activeFilter = 'all';
+    let quoteIndex = 0;
+    let isPlayingAudio = false;
+    let audioInterval = null;
+    let audioSeconds = 0;
+    let audioCtx = null;
+    const YT_SONG_VIDEO_ID = 'g0c7FeMn5lE';
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          appState = { ...appState, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        console.warn('LocalStorage unavailable:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Could not save state:', e);
+      }
+    }
+
+    /* =========================================================================
+       4. TOAST & FLOATING HEARTS HELPERS
+       ========================================================================= */
+    function showToast(message, icon = '🦖') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto flex items-center gap-2.5 bg-nailong-espresso text-cream-50 border-2 border-nailong-yellow px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-extrabold transform transition-all duration-300 translate-y-[-12px] opacity-0';
+      toast.innerHTML = `<span class="text-base">${icon}</span><span>${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-[-12px]', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-[-8px]');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function spawnFloatingHearts(originEvent, count = 8) {
+      const emojis = ['💛', '💖', '🦖', '✨', '🥰'];
+      const baseX = originEvent?.clientX || window.innerWidth / 2;
+      const baseY = originEvent?.clientY || window.innerHeight / 2;
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'floating-heart text-xl select-none';
+        el.textContent = emojis[i % emojis.length];
+        const offsetX = (Math.random() - 0.5) * 140;
+        const offsetY = (Math.random() - 0.5) * 30;
+        el.style.left = `${baseX + offsetX}px`;
+        el.style.top = `${baseY + offsetY}px`;
+        el.style.animationDelay = `${i * 0.06}s`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1500);
+      }
+    }
+
+    /* =========================================================================
+       5. PASSCODE GATE LOGIC
+       ========================================================================= */
+    function updatePinDots() {
+      const dots = document.querySelectorAll('#pin-dots .pin-dot');
+      dots.forEach((dot, idx) => {
+        if (idx < currentPin.length) {
+          dot.classList.add('bg-nailong-yellow', 'scale-125');
+          dot.classList.remove('bg-white');
+        } else {
+          dot.classList.remove('bg-nailong-yellow', 'scale-125');
+          dot.classList.add('bg-white');
+        }
+      });
+    }
+
+    function pressPin(digit) {
+      if (currentPin.length >= CORRECT_PIN.length) return;
+      currentPin += digit;
+      updatePinDots();
+
+      if (currentPin.length === CORRECT_PIN.length) {
+        if (currentPin === CORRECT_PIN) {
+          appState.unlockedGate = true;
+          saveState();
+          showToast('PIN Benar! Selamat datang di Kapsul Nailong 💛', '🔓');
+          setTimeout(showDashboard, 320);
+        } else {
+          const dotsContainer = document.getElementById('pin-dots');
+          dotsContainer.classList.add('animate-shake');
+          document.getElementById('gate-mascot').innerHTML = getNailongSVG('angry');
+          showToast(`Ups, PIN salah! Coba ketik ${CORRECT_PIN} ya 🦖`, '🔒');
+          setTimeout(() => {
+            dotsContainer.classList.remove('animate-shake');
+            currentPin = '';
+            updatePinDots();
+            document.getElementById('gate-mascot').innerHTML = getNailongSVG('guard');
+          }, 1200);
+        }
+      }
+    }
+
+    function backspacePin() {
+      currentPin = currentPin.slice(0, -1);
+      updatePinDots();
+    }
+
+    function clearPin() {
+      currentPin = '';
+      updatePinDots();
+    }
+
+    function showDashboard() {
+      document.getElementById('passcode-screen').classList.add('hidden');
+      document.getElementById('dashboard-screen').classList.remove('hidden');
+      renderDashboard();
+    }
+
+    function lockScreenAgain() {
+      appState.unlockedGate = false;
+      currentPin = '';
+      saveState();
+      updatePinDots();
+      document.getElementById('dashboard-screen').classList.add('hidden');
+      document.getElementById('passcode-screen').classList.remove('hidden');
+    }
+
+    /* =========================================================================
+       6. DASHBOARD RENDERING & INTERACTIONS
+       ========================================================================= */
+    function pokeNailongCompanion() {
+      const mascotEl = document.getElementById('hero-mascot');
+      const bubbleEl = document.getElementById('nailong-speech-bubble');
+      mascotEl.classList.remove('animate-wiggle');
+      void mascotEl.offsetWidth; // trigger reflow
+      mascotEl.classList.add('animate-wiggle');
+
+      quoteIndex = (quoteIndex + 1) % NAILONG_QUOTES.length;
+      bubbleEl.textContent = NAILONG_QUOTES[quoteIndex];
+    }
+
+    function setFilter(category) {
+      activeFilter = category;
+      document.querySelectorAll('.filter-pill').forEach(pill => {
+        const isSelected = pill.dataset.filter === category;
+        if (isSelected) {
+          pill.className = 'filter-pill btn-tactile shrink-0 px-4 py-2 rounded-full text-xs font-extrabold border-2 border-nailong-brown bg-nailong-espresso text-cream-50 shadow-tactile-sm';
+        } else {
+          pill.className = 'filter-pill btn-tactile shrink-0 px-4 py-2 rounded-full text-xs font-extrabold border-2 border-nailong-brown bg-white text-nailong-espresso shadow-tactile-sm hover:bg-cream-100';
+        }
+      });
+      renderCardsGrid();
+    }
+
+    function updateProgressCounter() {
+      const count = appState.openedIds.length;
+      document.getElementById('progress-text').textContent = `${count} / ${CAPSULES.length} Kapsul Terbuka`;
+    }
+
+    function renderCardsGrid() {
+      const grid = document.getElementById('cards-grid');
+      const filtered = activeFilter === 'all'
+        ? CAPSULES
+        : CAPSULES.filter(c => c.category === activeFilter);
+
+      grid.innerHTML = filtered.map(capsule => {
+        const isOpened = appState.openedIds.includes(capsule.id);
+        const isLocked = capsule.isTimeLocked && !appState.anniversaryPreviewUnlocked;
+
+        return `
+          <article onclick="openCapsuleModal('${capsule.id}')"
+            class="btn-tactile cursor-pointer group bg-white border-2 border-nailong-brown rounded-3xl p-4 shadow-tactile hover:bg-cream-100/70 transition-all flex flex-col justify-between relative overflow-hidden">
+            
+            <!-- Subtle Envelope Flap Decorative Line -->
+            <div class="absolute top-0 left-0 right-0 h-1.5 ${isLocked ? 'bg-amber-400' : (isOpened ? 'bg-emerald-400' : 'bg-nailong-yellow')}"></div>
+
+            <div>
+              <!-- Top Row: Mood Tag & Status Badge -->
+              <div class="flex items-center justify-between gap-2 mb-3 pt-1">
+                <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full border border-nailong-brown/30 ${capsule.badgeColor}">
+                  ${capsule.tag}
+                </span>
+
+                ${isLocked ? `
+                  <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-amber-900 bg-amber-100 border border-amber-400 px-2.5 py-0.5 rounded-full">
+                    🔒 Terkunci
+                  </span>
+                ` : isOpened ? `
+                  <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-emerald-900 bg-emerald-100 border border-emerald-400 px-2.5 py-0.5 rounded-full">
+                    ✓ Sudah Dibuka
+                  </span>
+                ` : `
+                  <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-rose-900 bg-nailong-blushLight border border-rose-300 px-2.5 py-0.5 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+                    Belum Dibuka
+                  </span>
+                `}
+              </div>
+
+              <!-- Card Body with Nailong Mini Mascot -->
+              <div class="flex items-center gap-3">
+                <div class="w-16 h-16 shrink-0 rounded-2xl ${capsule.accentBg} border border-nailong-brown/20 p-1 group-hover:scale-105 transition-transform">
+                  ${getNailongSVG(capsule.mood)}
+                </div>
+                <div class="min-w-0">
+                  <h2 class="font-black text-base leading-snug text-nailong-espresso group-hover:text-amber-900">
+                    ${capsule.title}
+                  </h2>
+                  <p class="text-xs font-semibold text-nailong-brown/85 mt-1 line-clamp-2">
+                    ${capsule.subtitle}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Footer -->
+            <div class="mt-4 pt-2.5 border-t border-dashed border-nailong-brown/25 flex items-center justify-between text-[11px] font-extrabold text-nailong-brown">
+              <span>${capsule.dateLabel}</span>
+              <span class="group-hover:translate-x-1 transition-transform">Buka Surat →</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderDashboard() {
+      document.getElementById('hero-mascot').innerHTML = getNailongSVG('happy');
+      updateProgressCounter();
+      renderCardsGrid();
+    }
+
+    function resetAllProgress() {
+      appState.openedIds = [];
+      appState.energyLevel = 30;
+      appState.voucherRedeemed = false;
+      appState.voucherTimestamp = null;
+      appState.pinkyPromised = false;
+      appState.anniversaryPreviewUnlocked = false;
+      appState.customCravingInput = '';
+      saveState();
+      renderDashboard();
+      showToast('Semua kapsul berhasil di-reset ke kondisi awal!', '↻');
+    }
+
+    /* =========================================================================
+       7. MODAL & CAPSULE-SPECIFIC INTERACTIVE WIDGETS
+       ========================================================================= */
+    function openCapsuleModal(id) {
+      const capsule = CAPSULES.find(c => c.id === id);
+      if (!capsule) return;
+
+      stopSimulatedAudio();
+
+      // Mark as opened if not time-locked (or if preview unlocked)
+      const isLocked = capsule.isTimeLocked && !appState.anniversaryPreviewUnlocked;
+      if (!isLocked && !appState.openedIds.includes(capsule.id)) {
+        appState.openedIds.push(capsule.id);
+        saveState();
+        updateProgressCounter();
+        renderCardsGrid();
+      }
+
+      const modal = document.getElementById('capsule-modal');
+      const content = document.getElementById('modal-content');
+
+      if (isLocked) {
+        content.innerHTML = renderLockedModalHTML(capsule);
+      } else {
+        content.innerHTML = renderOpenedModalHTML(capsule);
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCapsuleModal() {
+      stopSimulatedAudio();
+      const modal = document.getElementById('capsule-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Close modal when clicking outside backdrop
+    document.getElementById('capsule-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'capsule-modal') closeCapsuleModal();
+    });
+
+    function renderLockedModalHTML(capsule) {
+      return `
+        <div class="p-6 text-center">
+          <div class="flex justify-end">
+            <button onclick="closeCapsuleModal()" class="w-9 h-9 rounded-full bg-white border-2 border-nailong-brown font-black text-sm hover:bg-cream-200">✕</button>
+          </div>
+          <div class="w-28 h-28 mx-auto my-2 animate-float">
+            ${getNailongSVG('guard')}
+          </div>
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 border border-amber-400 text-amber-900 mb-2">
+            ⏳ TIME-LOCKED CAPSULE
+          </span>
+          <h3 class="text-xl font-black text-nailong-espresso">${capsule.title}</h3>
+          <p class="text-xs sm:text-sm font-semibold text-nailong-brown mt-2 max-w-sm mx-auto">
+            Eits, Nailong masih jagain gemboknya! Kapsul ini baru bisa dibuka otomatis tepat di hari Anniversary kita.
+          </p>
+
+          <!-- Simulated Countdown Boxes -->
+          <div class="grid grid-cols-3 gap-2.5 max-w-xs mx-auto my-5">
+            <div class="bg-white border-2 border-nailong-brown rounded-2xl p-2.5 shadow-tactile-sm">
+              <div class="text-xl font-black text-nailong-espresso">14</div>
+              <div class="text-[10px] font-extrabold text-nailong-brown uppercase">Hari</div>
+            </div>
+            <div class="bg-white border-2 border-nailong-brown rounded-2xl p-2.5 shadow-tactile-sm">
+              <div class="text-xl font-black text-nailong-espresso">08</div>
+              <div class="text-[10px] font-extrabold text-nailong-brown uppercase">Jam</div>
+            </div>
+            <div class="bg-white border-2 border-nailong-brown rounded-2xl p-2.5 shadow-tactile-sm">
+              <div class="text-xl font-black text-nailong-espresso">42</div>
+              <div class="text-[10px] font-extrabold text-nailong-brown uppercase">Menit</div>
+            </div>
+          </div>
+
+          <!-- Developer / Tester Preview Unlock Toggle -->
+          <div class="mt-6 pt-4 border-t border-dashed border-nailong-brown/30">
+            <p class="text-[11px] font-bold text-nailong-brown/75 mb-2">Mode Simulasi UI/UX:</p>
+            <button onclick="unlockAnniversaryPreview()" class="btn-tactile px-4 py-2 rounded-full bg-nailong-yellow border-2 border-nailong-brown shadow-tactile-sm text-xs font-extrabold text-nailong-espresso">
+              🔓 Preview Buka Kunci Sekarang
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function unlockAnniversaryPreview() {
+      appState.anniversaryPreviewUnlocked = true;
+      saveState();
+      spawnFloatingHearts(null, 14);
+      showToast('Kapsul Anniversary terbuka! Selamat membaca 💛', '🎉');
+      openCapsuleModal('anniversary');
+    }
+
+    function renderOpenedModalHTML(capsule) {
+      const isNight = capsule.isNightTheme;
+      const isEnergyFull = capsule.id === 'capek' && appState.energyLevel >= 100;
+      const headerMood = isEnergyFull ? 'lovedoll' : capsule.mood;
+      const wrapperClasses = isNight
+        ? 'bg-[#1E1B4B] text-indigo-50'
+        : 'bg-cream-50 text-nailong-espresso';
+      const cardPaperClasses = isNight
+        ? 'bg-[#282463] border-indigo-400/50 text-indigo-100'
+        : 'bg-white border-nailong-brown/30 text-nailong-espresso';
+
+      return `
+        <div class="${wrapperClasses} p-5 sm:p-6 transition-colors">
+          <!-- Modal Header -->
+          <div class="flex items-start justify-between gap-3 mb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-14 h-14 rounded-2xl ${isNight ? 'bg-indigo-950 border-indigo-400' : (isEnergyFull ? 'bg-nailong-blushLight border-nailong-brown' : 'bg-nailong-yellow/40 border-nailong-brown')} border-2 p-1 shrink-0 transition-colors">
+                ${getNailongSVG(headerMood)}
+              </div>
+              <div>
+                <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${isNight ? 'bg-indigo-800 text-indigo-200' : capsule.badgeColor}">
+                  ${capsule.tag}
+                </span>
+                <h3 class="text-lg font-black leading-tight mt-1">${capsule.title}</h3>
+              </div>
+            </div>
+            <button onclick="closeCapsuleModal()" class="btn-tactile w-9 h-9 shrink-0 rounded-full ${isNight ? 'bg-indigo-900 border-indigo-400 text-white' : 'bg-white border-nailong-brown text-nailong-espresso'} border-2 font-black text-sm">
+              ✕
+            </button>
+          </div>
+
+          <!-- Editorial Letter Paper -->
+          <div class="${cardPaperClasses} border-2 rounded-2xl p-4 sm:p-5 shadow-sm font-serif text-sm sm:text-[15px] leading-relaxed space-y-3">
+            ${capsule.letter.map(p => `<p>${p}</p>`).join('')}
+            <div class="pt-2 font-sans text-xs font-extrabold ${isNight ? 'text-indigo-300' : 'text-nailong-brown'}">
+              — Dari seseorang yang selalu sayang kamu 🦖💛
+            </div>
+          </div>
+
+          <!-- Capsule Specific Interactive Widget -->
+          <div class="mt-5">
+            ${renderInteractiveWidget(capsule)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInteractiveWidget(capsule) {
+      switch (capsule.interactiveType) {
+        case 'hug-and-audio':
+          return `
+            <div class="space-y-3.5">
+              <!-- Lagu Nadhif Basalamah - Bergema Sampai Selamanya (Compact Valid Viewport Embed) -->
+              <div class="bg-white border-2 border-nailong-brown rounded-2xl p-3.5 shadow-tactile-sm space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-xs sm:text-sm font-black text-nailong-espresso truncate">🎵 Nadhif Basalamah — Bergema Sampai Selamanya</div>
+                    <div class="text-[10px] font-bold text-nailong-brown/80">Tap tombol play di pemutar bawah buat dengerin lagunya 💛</div>
+                  </div>
+                  <a href="https://www.youtube.com/watch?v=g0c7FeMn5lE" target="_blank" rel="noopener noreferrer" class="btn-tactile shrink-0 px-2.5 py-1 rounded-full bg-cream-100 border border-nailong-brown text-[10px] font-extrabold text-nailong-espresso">
+                    YouTube ↗
+                  </a>
+                </div>
+
+                <!-- Compact 74px height YouTube player bar (stays visible in viewport so browser never mutes/blocks audio) -->
+                <div class="w-full h-[74px] rounded-xl overflow-hidden border-2 border-nailong-brown bg-nailong-espresso relative">
+                  <iframe
+                    class="w-full h-[210px] -mt-[68px]"
+                    src="https://www.youtube-nocookie.com/embed/${YT_SONG_VIDEO_ID}?rel=0&modestbranding=1&playsinline=1"
+                    title="Nadhif Basalamah - Bergema Sampai Selamanya"
+                    frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen>
+                  </iframe>
+                </div>
+
+                <!-- Native Web Audio Warm Melody Box (100% works offline / inside strict sandboxes) -->
+                <div class="pt-2.5 border-t border-dashed border-nailong-brown/25 flex items-center gap-3">
+                  <button id="audio-play-btn" type="button" onclick="toggleSimulatedAudio()" class="btn-tactile w-10 h-10 rounded-full bg-nailong-yellow hover:bg-nailong-gold border-2 border-nailong-brown shadow-tactile-sm flex items-center justify-center font-black text-sm text-nailong-espresso shrink-0" aria-label="Putar melodi kotak musik hangat">
+                    ▶
+                  </button>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-[11px] font-extrabold text-nailong-espresso truncate">🎹 Kotak Musik Nailong (Suara Instan)</span>
+                      <span id="audio-timer" class="text-[10px] font-extrabold text-nailong-brown tabular-nums shrink-0">0:00</span>
+                    </div>
+                    <div id="waveform-bars" class="h-3.5 flex items-end gap-1">
+                      <span class="eq-bar flex-1 bg-nailong-amber rounded-full h-[30%]" style="animation-delay: 0.05s"></span>
+                      <span class="eq-bar flex-1 bg-nailong-blush rounded-full h-[65%]" style="animation-delay: 0.18s"></span>
+                      <span class="eq-bar flex-1 bg-nailong-amber rounded-full h-[45%]" style="animation-delay: 0.30s"></span>
+                      <span class="eq-bar flex-1 bg-nailong-blush rounded-full h-[85%]" style="animation-delay: 0.12s"></span>
+                      <span class="eq-bar flex-1 bg-nailong-amber rounded-full h-[40%]" style="animation-delay: 0.42s"></span>
+                      <span class="eq-bar flex-1 bg-nailong-blush rounded-full h-[75%]" style="animation-delay: 0.25s"></span>
+                      <span class="eq-bar flex-1 bg-nailong-amber rounded-full h-[50%]" style="animation-delay: 0.35s"></span>
+                      <span class="eq-bar flex-1 bg-nailong-blush rounded-full h-[90%]" style="animation-delay: 0.10s"></span>
+                      <span class="eq-bar flex-1 bg-nailong-amber rounded-full h-[35%]" style="animation-delay: 0.28s"></span>
+                      <span class="eq-bar flex-1 bg-nailong-blush rounded-full h-[70%]" style="animation-delay: 0.48s"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- "Coba deh klik ini!" Big Heart -> "I Love U" Surprise Button -->
+              <button onclick="triggerBigHeartLoveReveal(event)" class="btn-tactile w-full py-3.5 rounded-2xl bg-nailong-blush hover:bg-rose-500 text-white border-2 border-nailong-brown shadow-tactile font-black text-sm sm:text-base flex items-center justify-center gap-2">
+                <span>✨ Coba deh klik ini!</span>
+              </button>
+            </div>
+          `;
+
+        case 'energy-tapper':
+          const isFull = appState.energyLevel >= 100;
+          return `
+            <div class="bg-white border-2 border-nailong-brown rounded-2xl p-4 shadow-tactile-sm text-center relative overflow-hidden">
+              <div class="flex items-center justify-between text-xs font-extrabold mb-1.5">
+                <span>⚡ Baterai Semangat Kamu</span>
+                <span id="energy-percent" class="${isFull ? 'text-rose-600' : 'text-amber-700'}">${appState.energyLevel}%</span>
+              </div>
+              <div class="w-full h-4 bg-cream-200 border-2 border-nailong-brown rounded-full overflow-hidden p-0.5">
+                <div id="energy-bar-fill" class="h-full ${isFull ? 'bg-gradient-to-r from-nailong-yellow via-amber-400 to-rose-400' : 'bg-gradient-to-r from-nailong-yellow to-emerald-400'} rounded-full transition-all duration-300" style="width: ${appState.energyLevel}%"></div>
+              </div>
+
+              ${isFull ? `
+                <!-- Celebratory Nailong Love Doll Reveal -->
+                <div class="animate-pop-love mt-4 bg-gradient-to-b from-cream-100 via-nailong-blushLight/55 to-cream-50 border-2 border-nailong-brown rounded-2xl p-4 relative">
+                  <span class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full text-[11px] font-black bg-nailong-yellow border border-nailong-brown text-nailong-espresso shadow-xs">
+                    💖 FULL CHARGE • LOVE MODE UNLOCKED!
+                  </span>
+
+                  <div class="w-32 h-32 mx-auto my-2 animate-love-doll cursor-pointer" onclick="spawnFloatingHearts(event, 12)" title="Tap boneka Nailong buat tabur hati!">
+                    ${getNailongSVG('lovedoll')}
+                  </div>
+
+                  <p class="font-serif italic text-xs sm:text-sm font-semibold text-nailong-espresso leading-relaxed">
+                    "Baterai kamu udah 100% penuh! Boneka Nailong ngasih pelukan hati spesial buat orang paling hebat kesayangan Mas. I love you so much! 💛🦖"
+                  </p>
+
+                  <div class="mt-3.5 flex items-center justify-center gap-2">
+                    <button onclick="spawnFloatingHearts(event, 14)" class="btn-tactile flex-1 py-2.5 px-3 rounded-xl bg-nailong-blush text-white border-2 border-nailong-brown shadow-tactile-sm font-black text-xs sm:text-sm">
+                      🥰 Peluk Boneka Nailong
+                    </button>
+                    <button onclick="resetEnergyDemo()" class="btn-tactile py-2.5 px-3 rounded-xl bg-white hover:bg-cream-200 border-2 border-nailong-brown shadow-tactile-sm font-extrabold text-xs text-nailong-brown" title="Isi ulang dari awal">
+                      ↻ Ulang
+                    </button>
+                  </div>
+                </div>
+              ` : `
+                <!-- Interactive Head-Pat Charging Stage -->
+                <div class="mt-3 flex flex-col items-center">
+                  <div id="charging-mascot-preview" class="w-20 h-20 transition-transform duration-200">
+                    ${getNailongSVG('happy')}
+                  </div>
+                  <button onclick="tapHeadPat(event)" class="btn-tactile mt-2 w-full py-3 rounded-2xl bg-nailong-yellow hover:bg-nailong-gold border-2 border-nailong-brown shadow-tactile font-black text-sm">
+                    🫳 Tap Kepala Nailong buat Recharge (+15%)
+                  </button>
+                </div>
+              `}
+            </div>
+          `;
+
+        case 'gacha-voucher':
+          const activeOrderText = (appState.customCravingInput && appState.customCravingInput.trim())
+            ? appState.customCravingInput.trim()
+            : appState.selectedGacha.title;
+          return `
+            <div class="space-y-3">
+              <!-- Date & Craving Gacha Card -->
+              <div class="bg-white border-2 border-nailong-brown rounded-2xl p-4 shadow-tactile-sm">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-black uppercase tracking-wide text-amber-800">🎰 Gacha Ide Kencan / Cemilan</span>
+                  <button onclick="spinDateGacha()" class="btn-tactile text-xs font-extrabold bg-nailong-yellow border border-nailong-brown px-3 py-1 rounded-full">
+                    🎲 Putar Lagi
+                  </button>
+                </div>
+                <div id="gacha-result-box" class="bg-cream-100 border border-dashed border-nailong-brown rounded-xl p-3 flex items-center gap-3">
+                  <div class="text-2xl">${appState.selectedGacha.emoji}</div>
+                  <div>
+                    <div class="font-black text-sm text-nailong-espresso">${appState.selectedGacha.title}</div>
+                    <div class="text-xs font-semibold text-nailong-brown">${appState.selectedGacha.desc}</div>
+                  </div>
+                </div>
+
+                <!-- Custom Food / Craving Input -->
+                <div class="mt-3 pt-3 border-t border-dashed border-nailong-brown/25">
+                  <label for="custom-craving-input" class="block text-[11px] font-extrabold text-nailong-brown mb-1.5">
+                    ✍️ Atau tulis sendiri makanan / tempat yang lagi kamu pengen:
+                  </label>
+                  <div class="relative flex items-center">
+                    <input
+                      id="custom-craving-input"
+                      type="text"
+                      value="${(appState.customCravingInput || '').replace(/"/g, '&quot;')}"
+                      oninput="updateCustomCraving(this.value)"
+                      placeholder="Contoh: Seblak ceker, Ramen, Sushi, Boba..."
+                      class="w-full rounded-xl bg-cream-50 border-2 border-nailong-brown/60 focus:border-nailong-brown focus:bg-white focus:outline-none px-3 py-2 pr-8 text-xs sm:text-sm font-bold text-nailong-espresso placeholder:text-nailong-brown/45 transition-colors"
+                    />
+                    ${appState.customCravingInput ? `
+                      <button type="button" onclick="clearCustomCraving()" title="Hapus input" class="absolute right-2.5 text-xs font-black text-nailong-brown hover:text-rose-600">
+                        ✕
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Redeemable Love Voucher Ticket -->
+              <div class="bg-gradient-to-r from-nailong-yellow to-amber-300 border-2 border-nailong-brown rounded-2xl p-4 shadow-tactile relative">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <span class="text-[10px] font-black uppercase bg-white/80 px-2 py-0.5 rounded-full border border-nailong-brown">Kupon Spesial #01</span>
+                    <h4 class="font-black text-base text-nailong-espresso mt-1">Kupon Traktiran Anti-Bad Mood</h4>
+                    <p class="text-xs font-bold text-nailong-brown">Pilihan saat ini: <span id="voucher-selected-label" class="underline text-nailong-espresso">${activeOrderText}</span></p>
+                  </div>
+                  <div class="text-3xl">🎟️</div>
+                </div>
+
+                ${appState.voucherRedeemed ? `
+                  <div class="mt-3 space-y-2">
+                    <div class="bg-emerald-100 border-2 border-emerald-700 text-emerald-950 rounded-xl px-3 py-2 text-xs font-extrabold text-center">
+                      ✅ REDEEMED pada ${appState.voucherTimestamp} — Pesanan diteruskan ke WhatsApp Mas! 🏍️💨
+                    </div>
+                    <button onclick="redeemLoveVoucher(event)" class="btn-tactile w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white border-2 border-nailong-brown font-black text-xs">
+                      💬 Buka Ulang Chat WhatsApp Mas
+                    </button>
+                  </div>
+                ` : `
+                  <button onclick="redeemLoveVoucher(event)" class="btn-tactile mt-3 w-full py-2.5 rounded-xl bg-nailong-espresso text-cream-50 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                    <span>🎟️ Klaim Kupon & Kirim WA ke Mas</span>
+                  </button>
+                `}
+              </div>
+            </div>
+          `;
+
+        case 'breathing-guide':
+          return `
+            <div class="bg-[#282463] border-2 border-indigo-400/50 rounded-2xl p-5 text-center">
+              <div class="relative w-28 h-28 mx-auto my-3 flex items-center justify-center">
+                <div class="breathe-orb absolute inset-0 rounded-full bg-indigo-400/30 border-2 border-indigo-300"></div>
+                <div class="relative z-10 text-xs font-extrabold text-indigo-100 leading-tight">
+                  Tarik Napas<br/>& Hembuskan
+                </div>
+              </div>
+              <p class="text-xs text-indigo-200/90 font-semibold mt-2">
+                Ikuti lingkaran cahaya perlahan selama 3–4 siklus ya sayang 🌙✨
+              </p>
+            </div>
+          `;
+
+        case 'pinky-promise':
+          return `
+            <div class="bg-white border-2 border-nailong-brown rounded-2xl p-4 shadow-tactile-sm text-center">
+              <p class="text-xs font-bold text-nailong-brown mb-3">
+                Klik tombol di bawah buat tanda tangan janji kelingking baikan kita:
+              </p>
+              <button onclick="togglePinkyPromise(event)" class="btn-tactile w-full py-3 rounded-2xl ${appState.pinkyPromised ? 'bg-emerald-500 text-white' : 'bg-nailong-yellow text-nailong-espresso'} border-2 border-nailong-brown shadow-tactile font-black text-sm">
+                ${appState.pinkyPromised ? '🤙 Janji Kelingking Terkunci! Kita Tim yang Sama 💛' : '🤙 Janji Kelingking & Baikan'}
+              </button>
+            </div>
+          `;
+
+        case 'grand-finale':
+          return `
+            <div class="bg-gradient-to-br from-nailong-yellow/50 to-nailong-blushLight/60 border-2 border-nailong-brown rounded-2xl p-4 text-center">
+              <div class="w-24 h-24 mx-auto mb-2 animate-love-doll">
+                ${getNailongSVG('lovedoll')}
+              </div>
+              <button onclick="spawnFloatingHearts(event, 18)" class="btn-tactile w-full py-3 rounded-2xl bg-nailong-blush text-white border-2 border-nailong-brown shadow-tactile font-black text-sm">
+                🎉 Rayakan Hari Spesial Kita!
+              </button>
+            </div>
+          `;
+
+        default:
+          return '';
+      }
+    }
+
+    /* =========================================================================
+       8. CAPSULE INTERACTIVE ACTION HANDLERS
+       ========================================================================= */
+    function playGentleMelodyNote(step = 0) {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        // Warm romantic pentatonic melody notes (Hz)
+        const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 783.99];
+        const freq = melody[step % melody.length];
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.88);
+      } catch (err) {
+        console.warn('Web Audio playback blocked:', err);
+      }
+    }
+
+    function triggerBigHeartLoveReveal(event) {
+      spawnFloatingHearts(event, 16);
+      playGentleMelodyNote(2);
+
+      const overlay = document.getElementById('love-splash-overlay');
+      const stage = document.getElementById('love-splash-stage');
+      if (!overlay || !stage) return;
+
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+
+      // Stage 1: Big beating heart in center of screen
+      stage.innerHTML = `
+        <div class="animate-big-heart-stage flex flex-col items-center">
+          <div class="text-[110px] sm:text-[140px] leading-none drop-shadow-[0_12px_25px_rgba(251,113,133,0.65)] select-none">
+            💖
+          </div>
+        </div>
+      `;
+
+      // Stage 2: Smooth transition into "I Love U" with Nailong Love Doll
+      setTimeout(() => {
+        playGentleMelodyNote(6);
+        stage.innerHTML = `
+          <div class="animate-love-text-stage bg-cream-50/95 border-4 border-nailong-yellow rounded-3xl px-7 py-6 shadow-2xl max-w-xs sm:max-w-sm">
+            <div class="w-24 h-24 mx-auto mb-2 animate-love-doll">
+              ${getNailongSVG('lovedoll')}
+            </div>
+            <div class="text-3xl sm:text-4xl font-black tracking-tight text-rose-500 drop-shadow-xs">
+              I Love U 💛
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-nailong-espresso mt-2">
+              Selalu dan selamanya, sayangku 🦖✨
+            </p>
+          </div>
+        `;
+      }, 2150);
+
+      // Hide overlay cleanly after transition completes
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+        stage.innerHTML = '';
+      }, 4700);
+    }
+
+    function tapHeadPat(event) {
+      spawnFloatingHearts(event, 6);
+      playGentleMelodyNote(Math.floor(appState.energyLevel / 15));
+
+      const mascotEl = document.getElementById('charging-mascot-preview');
+      if (mascotEl) {
+        mascotEl.classList.remove('animate-wiggle');
+        void mascotEl.offsetWidth;
+        mascotEl.classList.add('animate-wiggle');
+      }
+
+      appState.energyLevel = Math.min(100, appState.energyLevel + 15);
+      saveState();
+
+      if (appState.energyLevel >= 100) {
+        // Celebration sound & re-render modal to show Nailong Love Doll pose
+        playGentleMelodyNote(0);
+        setTimeout(() => playGentleMelodyNote(2), 140);
+        setTimeout(() => playGentleMelodyNote(6), 280);
+        spawnFloatingHearts(event, 18);
+        showToast('Energi 100% PENUH! Boneka Nailong pose love muncul 💖', '🦖');
+        openCapsuleModal('capek');
+      } else {
+        const bar = document.getElementById('energy-bar-fill');
+        const label = document.getElementById('energy-percent');
+        if (bar) bar.style.width = `${appState.energyLevel}%`;
+        if (label) label.textContent = `${appState.energyLevel}%`;
+      }
+    }
+
+    function resetEnergyDemo() {
+      appState.energyLevel = 30;
+      saveState();
+      openCapsuleModal('capek');
+    }
+
+    function spinDateGacha() {
+      const currentTitle = appState.selectedGacha?.title;
+      const pool = GACHA_OPTIONS.filter(item => item.title !== currentTitle);
+      const nextPick = pool[Math.floor(Math.random() * pool.length)] || GACHA_OPTIONS[0];
+
+      appState.selectedGacha = nextPick;
+      appState.customCravingInput = '';
+      saveState();
+      playGentleMelodyNote(3);
+      openCapsuleModal('lapar');
+    }
+
+    function updateCustomCraving(val) {
+      appState.customCravingInput = val;
+      saveState();
+
+      const labelEl = document.getElementById('voucher-selected-label');
+      if (labelEl) {
+        labelEl.textContent = val.trim() ? val.trim() : appState.selectedGacha.title;
+      }
+    }
+
+    function clearCustomCraving() {
+      appState.customCravingInput = '';
+      saveState();
+      openCapsuleModal('lapar');
+    }
+
+    function redeemLoveVoucher(event) {
+      spawnFloatingHearts(event, 12);
+
+      const chosenFood = (appState.customCravingInput && appState.customCravingInput.trim())
+        ? appState.customCravingInput.trim()
+        : appState.selectedGacha.title;
+
+      if (!appState.voucherRedeemed) {
+        const now = new Date();
+        appState.voucherRedeemed = true;
+        appState.voucherTimestamp = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        saveState();
+        openCapsuleModal('lapar');
+      }
+
+      const waNumber = '6282266317015';
+      const waMessage = `Aku mau makan ${chosenFood} maaciww sayang lopyu banyak-banyak`;
+      const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(waMessage)}`;
+
+      showToast('Membuka WhatsApp Mas untuk kirim orderan... 💛', '💬');
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    function togglePinkyPromise(event) {
+      appState.pinkyPromised = !appState.pinkyPromised;
+      saveState();
+      if (appState.pinkyPromised) {
+        spawnFloatingHearts(event, 12);
+        playGentleMelodyNote(6);
+        showToast('Janji kelingking terkunci! Kita tim yang sama 🤙💛', '🥰');
+      }
+      openCapsuleModal('debat');
+    }
+
+    /* =========================================================================
+       9. NATIVE WEB AUDIO MUSIC BOX PLAYER
+       ========================================================================= */
+    function setAudioPlayerUI(playing) {
+      const btn = document.getElementById('audio-play-btn');
+      const bars = document.getElementById('waveform-bars');
+      const timer = document.getElementById('audio-timer');
+
+      isPlayingAudio = playing;
+      if (btn) btn.textContent = playing ? '⏸' : '▶';
+      if (bars) {
+        if (playing) bars.classList.add('eq-playing');
+        else bars.classList.remove('eq-playing');
+      }
+
+      if (audioInterval) {
+        clearInterval(audioInterval);
+        audioInterval = null;
+      }
+
+      if (playing) {
+        audioInterval = setInterval(() => {
+          audioSeconds++;
+          playGentleMelodyNote(audioSeconds);
+          const mins = Math.floor(audioSeconds / 60);
+          const secs = String(audioSeconds % 60).padStart(2, '0');
+          if (timer) timer.textContent = `${mins}:${secs}`;
+        }, 900);
+      }
+    }
+
+    function toggleSimulatedAudio() {
+      if (isPlayingAudio) {
+        stopSimulatedAudio();
+        return;
+      }
+      playGentleMelodyNote(audioSeconds);
+      setAudioPlayerUI(true);
+    }
+
+    function stopSimulatedAudio() {
+      setAudioPlayerUI(false);
+    }
+
+    /* =========================================================================
+       10. INITIALIZATION
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      document.getElementById('gate-mascot').innerHTML = getNailongSVG('guard');
+
+      if (appState.unlockedGate) {
+        showDashboard();
+      }
+    });
+  </script>
+</body>
+</html>
