@@ -1,0 +1,221 @@
+.font-editorial-serif {
+  font-family: 'Playfair Display', 'Cormorant Infant', Georgia, serif;
+  letter-spacing: -0.015em;
+}
+
+.font-sans-clean {
+  font-family:
+    'Plus Jakarta Sans',
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+}
+
+.font-calligraphy {
+  font-family: 'Great Vibes', cursive;
+  font-weight: 400;
+  letter-spacing: 0.015em;
+}
+
+@keyframes floatSoft {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(2deg);
+  }
+}
+.animate-float-soft {
+  animation: floatSoft 3.2s ease-in-out infinite;
+}
+
+@keyframes glitterTwinkle {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0deg) translateY(0px);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.15) rotate(35deg) translateY(-8px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.4) rotate(75deg) translateY(-18px);
+  }
+}
+.animate-glitter-spark {
+  animation: glitterTwinkle 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes bgHeartbeat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.18);
+  }
+  28% {
+    transform: scale(0.96);
+  }
+  42% {
+    transform: scale(1.14);
+  }
+  70% {
+    transform: scale(1);
+  }
+}
+.animate-bg-heartbeat {
+  animation: bgHeartbeat 2.6s ease-in-out infinite;
+}
+.animate-bg-heartbeat-slow {
+  animation: bgHeartbeat 3.4s ease-in-out infinite;
+}
+
+@keyframes cupidArrowShoot {
+  0% {
+    opacity: 0;
+    transform: translate3d(-44px, 44px, 0) scale(0.85);
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(-22px, 22px, 0) scale(0.95);
+  }
+  42%,
+  78% {
+    opacity: 1;
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: translate3d(8px, -8px, 0) scale(1.03);
+  }
+}
+.animate-cupid-arrow {
+  animation: cupidArrowShoot 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes piercedHeartReact {
+  0%,
+  38% {
+    transform: scale(1);
+  }
+  44% {
+    transform: scale(1.24) rotate(-6deg);
+  }
+  54% {
+    transform: scale(0.95) rotate(4deg);
+  }
+  64% {
+    transform: scale(1.12) rotate(0deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.animate-pierced-heart {
+  animation: piercedHeartReact 4.2s ease-in-out infinite;
+}
+
+@keyframes orbitHearts {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+.animate-orbit-hearts {
+  animation: orbitHearts 11s linear infinite;
+}
+
+@keyframes loveRipple {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+.animate-love-ripple {
+  animation: loveRipple 3s ease-out infinite;
+}
+
+@keyframes envAppear {
+  0% {
+    opacity: 0;
+    transform: scale(0.75) translateY(24px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+.env-stage-enter {
+  animation: envAppear 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes envLetterSlideOutSlot {
+  0% {
+    transform: translateY(34px) scale(0.84) rotateX(0deg) translateZ(0px);
+  }
+  45% {
+    transform: translateY(-28px) scale(0.88) rotateX(8deg) translateZ(10px);
+  }
+  100% {
+    transform: translateY(-96px) scale(0.92) rotateX(14deg) translateZ(26px);
+  }
+}
+.animate-env-letter-slide {
+  transform-style: preserve-3d;
+  animation: envLetterSlideOutSlot 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes envCardZoomForward {
+  0% {
+    opacity: 1;
+    transform: translateY(-96px) scale(0.92) rotateX(14deg) rotateY(0deg) translateZ(26px);
+  }
+  38% {
+    opacity: 1;
+    transform: translateY(-54px) scale(1.04) rotateX(18deg) rotateY(-4deg) translateZ(115px);
+  }
+  74% {
+    opacity: 1;
+    transform: translateY(-14px) scale(1.2) rotateX(-5deg) rotateY(3deg) translateZ(215px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0px) scale(1.36) rotateX(0deg) rotateY(0deg) translateZ(280px);
+  }
+}
+.animate-env-letter-zoom {
+  transform-style: preserve-3d;
+  animation: envCardZoomForward 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes card3dFlipIn {
+  0% {
+    opacity: 0;
+    transform: rotateX(-58deg) rotateY(22deg) scale(0.55) translateZ(-140px);
+  }
+  58% {
+    opacity: 1;
+    transform: rotateX(10deg) rotateY(-8deg) scale(1.05) translateZ(35px);
+  }
+  82% {
+    transform: rotateX(-4deg) rotateY(4deg) scale(0.99) translateZ(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateX(0deg) rotateY(0deg) scale(1) translateZ(0px);
+  }
+}
+.animate-3d-quote-card {
+  transform-style: preserve-3d;
+  animation: card3dFlipIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
