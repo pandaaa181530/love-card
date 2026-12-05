@@ -1,4 +1,8 @@
 'use client';
+import Select from '../ui/select';
+import Price from '../ui/price';
+import { usePricing } from '../pricing-provider';
+import { formatIDR } from '@/lib/pricing';
 import { ThemeMode, CARD_KEYS, CARD_LABELS, CARD_SHORT_TABS, cloneDefaultCards } from './model';
 
 import type { CapsuleController } from './use-capsule-controller';
@@ -67,6 +71,7 @@ export default function OrderForm({
   draftReceipt,
   busy,
 }: Props) {
+  const { pricing, configured } = usePricing();
   return (
     <>
       {step === 'form' && (
@@ -160,14 +165,15 @@ export default function OrderForm({
                   <label className="block text-xs font-medium text-zinc-700 mb-1.5">
                     Tema Karakter
                   </label>
-                  <select
+                  <Select
+                    label="Tema Karakter"
                     value={formTheme}
-                    onChange={(e) => setFormTheme(e.target.value as ThemeMode)}
-                    className="w-full rounded-xl bg-[#FAFAF9] border border-[#E4E4E7] focus:border-zinc-900 focus:bg-white focus:outline-none px-3.5 py-2.5 text-sm text-zinc-900"
-                  >
-                    <option value="pasangan">🦖 Dino Kuning — Edisi Pasangan</option>
-                    <option value="sahabat">🎤 K-Pop Pink — Edisi Sahabat</option>
-                  </select>
+                    onChange={(value) => setFormTheme(value as ThemeMode)}
+                    options={[
+                      { value: 'pasangan', label: '🦖 Dino Kuning — Edisi Pasangan' },
+                      { value: 'sahabat', label: '🎤 K-Pop Pink — Edisi Sahabat' },
+                    ]}
+                  />
                 </div>
 
                 <div>
@@ -253,15 +259,17 @@ export default function OrderForm({
                   <label className="block text-xs font-medium text-zinc-700 mb-1.5">
                     Lagu Latar
                   </label>
-                  <select
+                  <Select
+                    label="Lagu Latar"
                     value={formSong}
-                    onChange={(e) => setFormSong(e.target.value)}
-                    className="w-full rounded-xl bg-[#FAFAF9] border border-[#E4E4E7] focus:border-zinc-900 focus:bg-white focus:outline-none px-3.5 py-2.5 text-sm text-zinc-900"
-                  >
-                    <option value="Nadhif Basalamah — Bergema Sampai Selamanya">
-                      Nadhif Basalamah — Bergema Sampai Selamanya
-                    </option>
-                  </select>
+                    onChange={setFormSong}
+                    options={[
+                      {
+                        value: 'Nadhif Basalamah — Bergema Sampai Selamanya',
+                        label: 'Nadhif Basalamah — Bergema Sampai Selamanya',
+                      },
+                    ]}
+                  />
                   <label className="block text-xs font-medium mt-3">
                     Upload lagu default kapsul (MP3, maksimal 20 MB)
                     <input
@@ -371,7 +379,7 @@ export default function OrderForm({
                 <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
                   03. Pembayaran QRIS
                 </span>
-                <span className="text-sm font-bold font-mono text-zinc-900">Rp 49.000</span>
+                <Price />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center bg-[#FAFAF9] border border-[#E4E4E7] rounded-xl p-4">
@@ -384,7 +392,7 @@ export default function OrderForm({
                       src={process.env.NEXT_PUBLIC_QRIS_IMAGE_URL}
                       width={180}
                       height={180}
-                      alt="QRIS pembayaran Kapsul Digital Rp49.000"
+                      alt={`QRIS pembayaran Kapsul Digital ${formatIDR(pricing.price)}`}
                     />
                   ) : (
                     <p className="my-4 text-sm">
@@ -498,13 +506,18 @@ export default function OrderForm({
               </div>
             </div>
 
+            {!configured && (
+              <p role="status" className="text-xs text-amber-700">
+                Harga pembayaran belum tersedia. Coba muat ulang sebelum melanjutkan pemesanan.
+              </p>
+            )}
             <div className="pt-1 flex items-center justify-between gap-3">
               <span className="text-xs text-[#71717A]">
                 Status awal di database: <code className="font-mono text-zinc-700">pending</code>
               </span>
               <button
                 type="submit"
-                disabled={busy || !process.env.NEXT_PUBLIC_QRIS_IMAGE_URL}
+                disabled={busy || !configured || !process.env.NEXT_PUBLIC_QRIS_IMAGE_URL}
                 className="px-6 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-medium text-sm active:scale-[0.985] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Kirim Pesanan →

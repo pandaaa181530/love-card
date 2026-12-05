@@ -18,6 +18,7 @@ export interface PaymentInfo {
   verified: boolean;
   payerName: string;
   amount: string;
+  amountIdr?: number;
   receiptUrl: string;
 }
 

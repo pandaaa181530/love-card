@@ -51,7 +51,10 @@ try {
       );
     }
     if (path === '/orders?theme=sahabat')
-      assert.match(html, /value="sahabat" selected=""/, 'Friend theme preselected');
+      assert.ok(
+        html.includes('K-Pop Pink — Edisi Sahabat') && html.includes('role="combobox"'),
+        'Friend theme preselected in custom select',
+      );
   }
   const legacy = await fetch(`http://127.0.0.1:${port}/order?theme=sahabat`, {
     redirect: 'manual',
@@ -72,6 +75,12 @@ try {
     body: JSON.stringify({ action: 'publish', id: 'anything' }),
   });
   assert.equal(deniedWrite.status, 401, 'Anonymous publication denied');
+  const deniedPricing = await fetch(`http://127.0.0.1:${port}/api/pricing`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ price: 1, anchorPrice: 199000 }),
+  });
+  assert.equal(deniedPricing.status, 401, 'Anonymous price change denied');
   console.log(
     'PASS: landing, order theme, legacy redirect, hidden admin navigation and API protection',
   );

@@ -9,7 +9,7 @@ create table public.orders (
   pin text not null check (pin ~ '^\d{4}$'),
   wa_number text not null check (wa_number ~ '^628[0-9]{7,12}$'),
   cards jsonb not null, song_title text not null, audio_url text not null default '',
-  payer_name text not null, payment_amount integer not null default 49000 check (payment_amount = 49000),
+  payer_name text not null, payment_amount integer not null check (payment_amount > 0 and payment_amount <= 100000000),
   payment_verified boolean not null default false, receipt_url text not null,
   status text not null default 'pending' check (status in ('pending','published','archived')),
   check (status <> 'published' or payment_verified)
@@ -42,3 +42,13 @@ begin
 end; $$;
 revoke execute on function public.allow_pin_attempt(text) from public;
 grant execute on function public.allow_pin_attempt(text) to service_role;
+
+create table public.pricing_settings (
+  id integer primary key check (id = 1),
+  price integer not null check (price > 0 and price <= 100000000),
+  anchor_price integer check (anchor_price is null or (anchor_price >= price and anchor_price <= 100000000))
+);
+insert into public.pricing_settings values (1, 49000, 199000);
+alter table public.pricing_settings enable row level security;
+revoke all on public.pricing_settings from anon, authenticated;
+grant select, update on public.pricing_settings to service_role;

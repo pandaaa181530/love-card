@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { assetUrl, database, requireAdmin } from '@/lib/server';
 import { verifiedAsset } from '@/lib/cloudinary';
+import { formatIDR, validPricing } from '@/lib/pricing';
 
 const keys = ['kangen', 'capek', 'lapar', 'malam', 'debat', 'special'];
 function view(row: Record<string, any>, admin = false) {
@@ -19,7 +20,8 @@ function view(row: Record<string, any>, admin = false) {
     payment: {
       verified: row.payment_verified,
       payerName: admin ? row.payer_name : '',
-      amount: 'Rp 49.000',
+      amount: formatIDR(row.payment_amount),
+      amountIdr: row.payment_amount,
       receiptUrl: admin ? assetUrl(row.receipt_url) : '',
     },
   };
@@ -95,6 +97,18 @@ export async function POST(request: Request) {
     const payload = JSON.parse(String(form.get('order')));
     const receipt = JSON.parse(String(form.get('receipt')));
     const audio = form.get('audio') ? JSON.parse(String(form.get('audio'))) : null;
+    const { data: setting, error: priceError } = await db
+      .from('pricing_settings')
+      .select('price,anchor_price')
+      .eq('id', 1)
+      .single();
+    if (priceError || !validPricing({ price: setting?.price, anchorPrice: setting?.anchor_price }))
+      throw new Error('Pricing unavailable');
+    if (payload.quotedPrice !== setting.price)
+      return NextResponse.json(
+        { error: 'Harga telah berubah. Periksa nominal terbaru sebelum mengirim ulang.' },
+        { status: 409 },
+      );
     const validText = (value: unknown, max: number) =>
       typeof value === 'string' && value.trim().length > 0 && value.length <= max;
     if (
@@ -144,7 +158,7 @@ export async function POST(request: Request) {
         audio_url: audioUrl,
         payment_verified: false,
         status: 'pending',
-        payment_amount: 49000,
+        payment_amount: setting.price,
       })
       .select('order_code')
       .single();

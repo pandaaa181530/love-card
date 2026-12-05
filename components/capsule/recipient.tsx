@@ -1,4 +1,5 @@
 'use client';
+import Select from '../ui/select';
 import CapsuleMascot from './mascot';
 import { CARD_KEYS, DEFAULT_CARDS } from './model';
 
@@ -76,17 +77,12 @@ export default function Recipient({
           <div className="max-w-xl mx-auto mb-4 flex items-center justify-between gap-3 bg-white border border-[#E4E4E7] rounded-xl px-3.5 py-2">
             <div className="flex items-center gap-1.5 flex-1 min-w-0">
               <span className="text-xs font-mono text-zinc-400">https://kapsul.id/</span>
-              <select
+              <Select
+                label="Tautan kapsul"
                 value={activeCapsuleSlug}
-                onChange={(e) => handleChangeCapsuleSlug(e.target.value)}
-                className="bg-transparent text-xs font-mono font-semibold text-zinc-900 focus:outline-none cursor-pointer"
-              >
-                {ordersDB.map((o) => (
-                  <option key={o.id} value={o.slug}>
-                    {o.slug}
-                  </option>
-                ))}
-              </select>
+                onChange={handleChangeCapsuleSlug}
+                options={ordersDB.map((order) => ({ value: order.slug, label: order.slug }))}
+              />
             </div>
             <span
               className={`text-[11px] font-mono px-2 py-0.5 rounded ${

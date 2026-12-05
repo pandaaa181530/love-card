@@ -48,6 +48,14 @@ PIN mengikuti SRS terbaru: empat digit per pesanan. Progres kartu dan energi dis
 
 ## Pemeriksaan
 
+### Harga dinamis
+
+Jalankan `supabase/migrations/20261205_dynamic_pricing.sql` pada database lama sebelum menerima pesanan baru. Database baru memakai `supabase/schema.sql` yang sudah memuat tabel `pricing_settings`. Nilai awal adalah harga jual Rp49.000 dan harga acuan Rp199.000 (75% OFF setelah pembulatan). Login `/admin`, lalu ubah bagian **Harga & promo kapsul**. Harga acuan boleh dikosongkan untuk menyembunyikan coretan dan diskon. Acuan tidak boleh lebih rendah daripada harga jual.
+
+Landing dan form membaca harga melalui `/api/pricing`; hanya operator yang dapat mengubahnya. Nominal pesanan tersimpan di `payment_amount` dan tidak mengikuti perubahan berikutnya. Server menolak checkout dengan harga yang sudah berubah dan meminta pembeli meninjau ulang nominal. Jika database harga belum tersedia, landing menampilkan nilai awal, sementara checkout dinonaktifkan. QRIS statis bisnis harus mendukung nominal yang dimasukkan pembeli; jika gambar QRIS mengunci nominal, perbarui QRIS ketika mengubah harga.
+
+Transisi tema memakai View Transition API dengan penyebaran melingkar dari tombol. Preferensi reduced motion dan browser tanpa dukungan API memakai pergantian tema biasa. Semua pilihan dropdown aktif menggunakan komponen `components/ui/select.tsx` dengan keyboard, fokus, serta item ber-padding.
+
 Frontend aktif dipisahkan di `components/marketing` (section landing dan demo) serta `components/capsule` (form, admin, penerima, amplop, surat, dan state controller). `components/ui/icons.tsx` dan maskot dipakai ulang. `nailong_open_when_digital_capsule_next_js.tsx` tetap menjadi referensi desain, bukan entry aplikasi. View admin, penerima, dan modal dimuat dinamis; efek kursor memakai requestAnimationFrame tanpa state React per gerakan. Tailwind hanya memindai `app` dan `components` agar file referensi/simulasi tidak menambah utility CSS produksi.
 
 `npm run build` memeriksa kompilasi dan TypeScript. `node tests/smoke.mjs` memeriksa rute publik dan penolakan akses API tanpa login, dengan build yang sudah ada. Uji integrasi cloud dan pembayaran nyata wajib diselesaikan setelah environment diisi. Target FCP SRS belum diukur.

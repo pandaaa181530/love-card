@@ -1,4 +1,5 @@
 'use client';
+import Price from '../ui/price';
 import { Moon, Mail, Heart, Lock, ArrowRight } from '../ui/icons';
 import CapsuleMascot from '../capsule/mascot';
 import type { MarketingSectionProps as Props } from './types';
@@ -107,7 +108,7 @@ export default function Hero({
           }`}
         >
           <Heart className="w-4 h-4 fill-current" />
-          <span>Buat Kapsul Cinta — Rp 49.000</span>
+          <span>Buat Kapsul Cinta</span>
         </button>
         <button
           type="button"
@@ -123,6 +124,9 @@ export default function Hero({
         </button>
       </div>
 
+      <div className="mt-5">
+        <Price />
+      </div>
       {/* Interactive Tactile Artifact Showcase */}
       <div className="mt-14 sm:mt-16 max-w-xl mx-auto relative">
         <div

@@ -1,6 +1,9 @@
 'use client';
 import { useEffect, useSyncExternalStore } from 'react';
+import type { MouseEvent } from 'react';
+import { flushSync } from 'react-dom';
 let memoryPreference: boolean | null = null;
+let transitionRunning = false;
 
 function snapshot() {
   if (memoryPreference !== null) return memoryPreference;
@@ -32,14 +35,52 @@ export function useColorScheme() {
   }, [isDark]);
   return {
     isDark,
-    toggleTheme() {
+    async toggleTheme(event?: MouseEvent<HTMLButtonElement>) {
+      if (transitionRunning) return;
       const next = !snapshot();
-      memoryPreference = next;
+      const apply = () => {
+        memoryPreference = next;
+        try {
+          localStorage.setItem('kapsul-color-scheme', next ? 'dark' : 'light');
+        } catch {}
+        document.documentElement.dataset.colorScheme = next ? 'dark' : 'light';
+        flushSync(() => window.dispatchEvent(new Event('kapsul-theme-change')));
+      };
+      if (
+        !document.startViewTransition ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        apply();
+        return;
+      }
+      const rect = event?.currentTarget.getBoundingClientRect();
+      const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+      const y = rect ? rect.top + rect.height / 2 : 32;
+      const radius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y),
+      );
+      transitionRunning = true;
+      document.documentElement.classList.add('theme-ripple-transition');
       try {
-        localStorage.setItem('kapsul-color-scheme', next ? 'dark' : 'light');
-      } catch {}
-      document.documentElement.dataset.colorScheme = next ? 'dark' : 'light';
-      window.dispatchEvent(new Event('kapsul-theme-change'));
+        const transition = document.startViewTransition(apply);
+        await transition.ready;
+        const wave = document.documentElement.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+          {
+            duration: 650,
+            easing: 'cubic-bezier(.22,1,.36,1)',
+            pseudoElement: '::view-transition-new(root)',
+            fill: 'both',
+          },
+        );
+        await Promise.all([wave.finished, transition.finished]);
+      } catch {
+        if (snapshot() !== next) apply();
+      } finally {
+        document.documentElement.classList.remove('theme-ripple-transition');
+        transitionRunning = false;
+      }
     },
   };
 }

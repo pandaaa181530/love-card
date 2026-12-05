@@ -1,4 +1,5 @@
 'use client';
+import Price from '../ui/price';
 import { Sparkles, Heart, ArrowRight, Star } from '../ui/icons';
 import CapsuleMascot from '../capsule/mascot';
 import type { MarketingSectionProps as Props } from './types';
@@ -45,7 +46,9 @@ export default function Themes({
             }`}
           >
             <Sparkles className="w-3 h-3 text-rose-400" />
-            <span>Sekali bayar Rp 49.000 • Tautan aktif selamanya</span>
+            <span className="inline-flex flex-wrap items-center justify-center gap-2">
+              Sekali bayar <Price />
+            </span>
           </span>
         </div>
       </div>

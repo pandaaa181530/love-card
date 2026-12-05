@@ -1,4 +1,6 @@
 'use client';
+import { usePricing } from '../pricing-provider';
+import { formatIDR } from '@/lib/pricing';
 import { Heart, Send, PenTool, CreditCard } from '../ui/icons';
 import type { MarketingSectionProps as Props } from './types';
 
@@ -9,6 +11,7 @@ export default function Journey({
   goToOrderWithTheme,
   handleStartEnvelope,
 }: Props) {
+  const { pricing } = usePricing();
   return (
     <section className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
       {/* Section 2 Love Animation: Orbiting Twin Hearts */}
@@ -74,7 +77,7 @@ export default function Journey({
               nodeLight: 'bg-rose-50 border-rose-300 text-rose-950',
               nodeDark: 'bg-zinc-900 border-rose-400/60 text-rose-300',
               title: 'Konfirmasi QRIS',
-              desc: 'Selesaikan pembayaran Rp 49.000 dan unggah bukti transfer dalam satu halaman.',
+              desc: `Selesaikan pembayaran ${formatIDR(pricing.price)} dan unggah bukti transfer dalam satu halaman.`,
             },
             {
               step: '3',

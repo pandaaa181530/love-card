@@ -1,4 +1,5 @@
 'use client';
+import PricingEditor from './pricing-editor';
 import { createClient } from '@/utils/supabase/client';
 import { CARD_KEYS, DEFAULT_CARDS } from './model';
 import type { AdminOrderFilter } from './model';
@@ -173,6 +174,7 @@ export default function AdminDashboard({
                 </button>
               </div>
 
+              <PricingEditor />
               {/* 3 KPI Summary Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div className="bg-white border border-[#E4E4E7] rounded-2xl p-4">
@@ -188,9 +190,12 @@ export default function AdminDashboard({
                   <div className="text-xs text-[#71717A]">Total Dana Masuk</div>
                   <div className="text-xl font-bold text-zinc-900 mt-1">
                     Rp{' '}
-                    {(revenueSummary?.total_revenue_idr ?? paidCount * 49000).toLocaleString(
-                      'id-ID',
-                    )}
+                    {(
+                      revenueSummary?.total_revenue_idr ??
+                      ordersDB
+                        .filter((order) => order.payment.verified)
+                        .reduce((total, order) => total + (order.payment.amountIdr || 0), 0)
+                    ).toLocaleString('id-ID')}
                   </div>
                   <div className="text-[11px] text-zinc-400 mt-0.5">Tabel public.orders</div>
                 </div>

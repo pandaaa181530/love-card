@@ -1,6 +1,7 @@
 'use client';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { usePricing } from '../pricing-provider';
 import type { CapsulePageProps, FlowStep } from './model';
 import {
   ThemeMode,
@@ -19,6 +20,7 @@ export function useCapsuleController({
   initialTheme = 'pasangan',
 }: CapsulePageProps) {
   const router = useRouter();
+  const { pricing, refresh: refreshPricing } = usePricing();
 
   // Navigation & Database State
   const step = page;
@@ -276,6 +278,7 @@ export function useCapsuleController({
           songTitle: songFile?.name || formSong,
           payerName: formPayer.trim(),
           cards: draftCards,
+          quotedPrice: pricing.price,
         }),
       );
       const upload = async (file: File, kind: string) => {
@@ -308,6 +311,7 @@ export function useCapsuleController({
       setReceiptFile(null);
     } catch (error) {
       showToast(error instanceof Error ? error.message : 'Pesanan gagal disimpan.');
+      void refreshPricing();
     } finally {
       setBusy(false);
     }
