@@ -93,7 +93,7 @@ export function useCapsuleController({
   const ADMIN_PAGE_SIZE = 7;
 
   // Step 3: Live Capsule (/[slug]) State
-  const [activeCapsuleSlug, setActiveCapsuleSlug] = useState(capsule?.slug || '');
+  const activeCapsuleSlug = capsule?.slug || '';
   const [capsulePinInput, setCapsulePinInput] = useState('');
   const [capsuleUnlocked, setCapsuleUnlocked] = useState(false);
   const [capsuleOpenedIds, setCapsuleOpenedIds] = useState<CardKey[]>([]);
@@ -361,16 +361,6 @@ export function useCapsuleController({
   };
 
   /* -------------------- STEP 3 HANDLERS -------------------- */
-  const handleChangeCapsuleSlug = (slug: string) => {
-    setActiveCapsuleSlug(slug);
-    setCapsuleUnlocked(false);
-    setCapsulePinInput('');
-    setCapsuleOpenedIds([]);
-    setCapsuleEnergy(40);
-    setCapsuleCustomFood('');
-    setCapsuleWorryText('');
-  };
-
   const handlePressCapsulePin = async (digit: string) => {
     if (busy) return;
     if (digit === 'C') {
@@ -611,7 +601,6 @@ export function useCapsuleController({
     handlePublishOrder,
     activeCapsuleOrder,
     activeCapsuleSlug,
-    handleChangeCapsuleSlug,
     capsuleTokens,
     capsuleUnlocked,
     pinError,

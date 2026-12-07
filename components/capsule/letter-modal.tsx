@@ -63,11 +63,11 @@ export default function LetterModal({
 
             return (
               <div
-                className={`w-full max-w-md max-h-[88vh] overflow-y-auto shadow-2xl ${surfaceClass} border-2 p-5 sm:p-6 rounded-t-3xl sm:rounded-3xl space-y-4`}
+                className={`w-full max-w-2xl max-h-[90dvh] overflow-y-auto shadow-2xl ${surfaceClass} border-2 p-5 sm:p-8 lg:p-10 rounded-t-3xl sm:rounded-3xl space-y-5 break-words`}
               >
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-11 h-11 rounded-2xl bg-white p-1">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <div className="w-11 h-11 shrink-0 rounded-2xl bg-white p-1">
                       <CapsuleMascot
                         theme={activeCapsuleOrder.theme}
                         mood={
@@ -75,15 +75,18 @@ export default function LetterModal({
                         }
                       />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <span className="text-[11px] font-bold opacity-75">{c.tag}</span>
-                      <h4 className="text-base font-extrabold leading-tight">{c.title}</h4>
+                      <h4 className="text-lg sm:text-2xl font-extrabold leading-tight">
+                        {c.title}
+                      </h4>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => setActiveModalCardKey(null)}
-                    className="w-8 h-8 rounded-full bg-white/90 text-zinc-800 font-bold text-xs cursor-pointer"
+                    aria-label="Tutup surat"
+                    className="w-11 h-11 shrink-0 rounded-full bg-white/90 text-zinc-800 font-bold text-xs cursor-pointer"
                   >
                     ✕
                   </button>
@@ -94,7 +97,7 @@ export default function LetterModal({
                     isNight
                       ? 'bg-[#282463] border-indigo-400/40 text-indigo-100'
                       : 'bg-white border-zinc-200 text-zinc-800'
-                  } border rounded-2xl p-4 font-serif text-sm leading-relaxed space-y-2`}
+                  } border rounded-2xl p-4 sm:p-6 font-serif text-base sm:text-lg leading-relaxed space-y-2`}
                 >
                   <p>{c.body}</p>
                   <p className="font-sans text-xs font-bold opacity-75 pt-2">
