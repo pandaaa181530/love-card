@@ -2,6 +2,8 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { usePricing } from '../pricing-provider';
+import { validAnniversary } from '@/lib/anniversary';
+import { compressPhoto } from '@/lib/compress-photo';
 import type { CapsulePageProps, FlowStep } from './model';
 import {
   ThemeMode,
@@ -18,6 +20,7 @@ export function useCapsuleController({
   page = 'form',
   capsule,
   initialTheme = 'pasangan',
+  demo = false,
 }: CapsulePageProps) {
   const router = useRouter();
   const { pricing, refresh: refreshPricing } = usePricing();
@@ -34,6 +37,9 @@ export function useCapsuleController({
   const [revenueSummary, setRevenueSummary] = useState<Record<string, number> | null>(null);
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [songFile, setSongFile] = useState<File | null>(null);
+  const [polaroidFiles, setPolaroidFiles] = useState<(File | null)[]>([null, null, null]);
+  const [processingPhotos, setProcessingPhotos] = useState([false, false, false]);
+  const photoGeneration = useRef(0);
   const [localSong, setLocalSong] = useState('');
   const [progressLoaded, setProgressLoaded] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -73,8 +79,17 @@ export function useCapsuleController({
   const [draftCards, setDraftCards] = useState<Record<CardKey, CardDetail>>(() =>
     cloneDefaultCards(),
   );
-  useEffect(() => {
+  const resetDraftCards = () => {
+    photoGeneration.current++;
+    setProcessingPhotos([false, false, false]);
     setDraftCards(cloneDefaultCards(formTheme));
+    setPolaroidFiles([null, null, null]);
+  };
+  useEffect(() => {
+    photoGeneration.current++;
+    setProcessingPhotos([false, false, false]);
+    setDraftCards(cloneDefaultCards(formTheme));
+    setPolaroidFiles([null, null, null]);
   }, [formTheme]);
   const [draftReceipt, setDraftReceipt] = useState<{
     url: string;
@@ -130,7 +145,7 @@ export function useCapsuleController({
   }, [page]);
 
   useEffect(() => {
-    if (!capsule) return;
+    if (!capsule || demo) return;
     try {
       const saved = JSON.parse(localStorage.getItem(`kapsul:${capsule.slug}`) || '{}');
       setCapsuleOpenedIds(
@@ -145,9 +160,9 @@ export function useCapsuleController({
       /* Unavailable storage uses in-memory progress. */
     }
     setProgressLoaded(true);
-  }, [capsule]);
+  }, [capsule, demo]);
   useEffect(() => {
-    if (!capsule || !progressLoaded) return;
+    if (!capsule || demo || !progressLoaded) return;
     try {
       localStorage.setItem(
         `kapsul:${capsule.slug}`,
@@ -156,7 +171,7 @@ export function useCapsuleController({
     } catch {
       /* Progress remains available until the tab closes. */
     }
-  }, [capsule, progressLoaded, capsuleOpenedIds, capsuleEnergy]);
+  }, [capsule, demo, progressLoaded, capsuleOpenedIds, capsuleEnergy]);
   useEffect(
     () => () => {
       if (localSong) URL.revokeObjectURL(localSong);
@@ -227,6 +242,43 @@ export function useCapsuleController({
   };
 
   /* -------------------- STEP 1 HANDLERS -------------------- */
+  const handlePolaroidPhotoUpload = async (slot: number, file: File | undefined) => {
+    if (!file || processingPhotos[slot]) return;
+    const generation = photoGeneration.current;
+    setProcessingPhotos((prev) => prev.map((value, idx) => (idx === slot ? true : value)));
+    try {
+      const prepared = await compressPhoto(file);
+      const preview = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = reject;
+        reader.readAsDataURL(prepared);
+      });
+      if (generation !== photoGeneration.current) return;
+      setPolaroidFiles((prev) => prev.map((value, idx) => (idx === slot ? prepared : value)));
+      setDraftCards((prev) => {
+        const photos = [0, 1, 2].map((idx) =>
+          idx === slot ? preview : prev.special.polaroidPhotos?.[idx] || '',
+        );
+        return { ...prev, special: { ...prev.special, polaroidPhotos: photos } };
+      });
+      if (prepared !== file)
+        showToast(
+          `Foto #${slot + 1} dikompres dari ${(file.size / 1024 / 1024).toFixed(1)} MB menjadi ${(prepared.size / 1024 / 1024).toFixed(1)} MB.`,
+        );
+    } catch (error) {
+      if (generation === photoGeneration.current)
+        showToast(
+          error instanceof Error
+            ? error.message
+            : 'Foto belum dapat dibaca. Pilih kembali file fotonya.',
+        );
+    } finally {
+      if (generation === photoGeneration.current)
+        setProcessingPhotos((prev) => prev.map((value, idx) => (idx === slot ? false : value)));
+    }
+  };
+
   const handleReceiptUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -248,7 +300,7 @@ export function useCapsuleController({
 
   const handleOrderSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (busy) return;
+    if (busy || processingPhotos.some(Boolean)) return;
     if (!process.env.NEXT_PUBLIC_QRIS_IMAGE_URL) {
       showToast('Pembayaran belum tersedia.');
       return;
@@ -256,6 +308,16 @@ export function useCapsuleController({
     setBusy(true);
     try {
       if (!receiptFile) throw new Error('Unggah bukti transfer terlebih dahulu.');
+      const special = {
+        ...draftCards.special,
+        polaroidTemplate: draftCards.special.polaroidTemplate || 'rose-love',
+        unlockAt: draftCards.special.unlockAt
+          ? new Date(draftCards.special.unlockAt).toISOString()
+          : '',
+        polaroidPhotos: [],
+      };
+      if (!validAnniversary(special))
+        throw new Error('Periksa waktu buka dan keterangan Polaroid.');
       const cleanSlug = formSlug
         .trim()
         .toLowerCase()
@@ -277,7 +339,7 @@ export function useCapsuleController({
           waNumber: formWa,
           songTitle: songFile?.name || formSong,
           payerName: formPayer.trim(),
-          cards: draftCards,
+          cards: { ...draftCards, special },
           quotedPrice: pricing.price,
         }),
       );
@@ -303,6 +365,16 @@ export function useCapsuleController({
       };
       body.set('receipt', await upload(receiptFile, 'receipt'));
       if (songFile) body.set('audio', await upload(songFile, 'audio'));
+      body.set(
+        'photos',
+        JSON.stringify(
+          await Promise.all(
+            polaroidFiles.map(async (file) =>
+              file ? JSON.parse(await upload(file, 'photo')) : null,
+            ),
+          ),
+        ),
+      );
       const result = await request('POST', body);
       setConfirmation({ code: result.orderCode, slug: cleanSlug, pin: formPin });
       setConfirmationCopied(false);
@@ -377,10 +449,16 @@ export function useCapsuleController({
     if (nextPin.length === 4) {
       setBusy(true);
       try {
-        const { order } = await request('POST', {
-          slug: activeCapsuleSlug,
-          pin: nextPin,
-        });
+        let order: CapsuleOrder;
+        if (demo && capsule) {
+          if (nextPin !== capsule.pin) throw new Error('PIN demo salah. Gunakan 1234.');
+          order = capsule;
+        } else {
+          ({ order } = await request('POST', {
+            slug: activeCapsuleSlug,
+            pin: nextPin,
+          }));
+        }
         setOrdersDB([order]);
         setCapsuleUnlocked(true);
         showToast('PIN Benar! Kapsul terbuka ✨');
@@ -536,6 +614,10 @@ export function useCapsuleController({
   };
 
   return {
+    processingPhotos,
+    resetDraftCards,
+    handlePolaroidPhotoUpload,
+    demo,
     step,
     confirmation,
     setConfirmationCopied,

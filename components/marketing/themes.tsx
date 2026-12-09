@@ -37,20 +37,27 @@ export default function Themes({
             teman kecilnya
           </span>
         </h2>
-        <div>
+        {/* <div>
           <span
-            className={`inline-flex items-center gap-1.5 text-xs font-medium border px-3.5 py-1 rounded-full ${
+            className={`theme-promo inline-flex max-w-full flex-wrap items-center justify-center gap-2 text-xs font-medium border px-3.5 py-1 rounded-full max-[400px]:flex-col max-[400px]:gap-2.5 max-[400px]:rounded-2xl max-[400px]:px-4 max-[400px]:py-3 ${
               isDark
                 ? 'text-zinc-300 bg-zinc-900/90 border-zinc-800'
                 : 'text-zinc-600 bg-white/95 border-zinc-200/80 shadow-2xs'
             }`}
           >
-            <Sparkles className="w-3 h-3 text-rose-400" />
-            <span className="inline-flex flex-wrap items-center justify-center gap-2">
-              Sekali bayar <Price />
+            <span className="inline-flex items-center gap-1.5">
+              <Sparkles className="w-3 h-3 shrink-0 text-rose-400" />
+              Sekali bayar
+            </span>
+            <Price />
+            <span>
+              <span aria-hidden="true" className="max-[400px]:hidden">
+                ·{' '}
+              </span>
+              Promo Terbatas
             </span>
           </span>
-        </div>
+        </div> */}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">

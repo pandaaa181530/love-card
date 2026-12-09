@@ -1,10 +1,13 @@
 'use client';
 import CapsuleMascot from './mascot';
 import { CARD_KEYS, DEFAULT_CARDS } from './model';
+import { TimeLockBadge } from './special-card';
+import { countdown } from '@/lib/anniversary';
 
 import type { CapsuleController } from './use-capsule-controller';
 type Props = Pick<
   CapsuleController,
+  | 'demo'
   | 'step'
   | 'activeCapsuleOrder'
   | 'capsuleTokens'
@@ -34,6 +37,7 @@ type Props = Pick<
   | 'capsule'
 >;
 export default function Recipient({
+  demo,
   step,
   activeCapsuleOrder,
   capsuleTokens,
@@ -107,6 +111,17 @@ export default function Recipient({
                   </p>
                 </div>
                 <div className="min-w-0">
+                  {demo && (
+                    <p
+                      style={{ color: capsuleTokens.textSub }}
+                      className="text-xs font-medium mt-4 md:mt-0"
+                    >
+                      Kapsul demo · PIN demo:{' '}
+                      <strong className="font-mono tracking-widest">
+                        {activeCapsuleOrder.pin}
+                      </strong>
+                    </p>
+                  )}
                   <div className="flex justify-center gap-3 my-5">
                     {[0, 1, 2, 3].map((i) => (
                       <div
@@ -146,48 +161,56 @@ export default function Recipient({
             /* Unlocked Capsule Dashboard */
             <div className="space-y-5 lg:space-y-7">
               {/* Top Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div
+                className="flex flex-wrap items-center gap-3 text-xs"
+                role="group"
+                aria-label="Kontrol kapsul"
+              >
                 <span
                   style={{
                     borderColor: capsuleTokens.borderSoft,
                     color: capsuleTokens.textMain,
                   }}
-                  className="inline-flex items-center gap-1.5 bg-white border-2 px-3 py-1 rounded-full font-bold"
+                  className="inline-flex min-h-11 items-center gap-1.5 bg-white border-2 px-3 py-2 rounded-full font-bold"
                 >
                   <span className="w-2 h-2 rounded-full bg-emerald-400" />
                   {capsuleOpenedIds.length} / {CARD_KEYS.length} Kapsul Terbuka
                 </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCapsuleOpenedIds([]);
-                    setCapsuleEnergy(40);
-                    setCapsuleCustomFood('');
-                    setCapsuleWorryText('');
-                    setActiveModalCardKey(null);
-                    showToast('Progres kartu direset.');
-                  }}
-                  className="min-h-11 rounded-full border-2 bg-white px-3 py-2 font-bold cursor-pointer"
-                >
-                  ↻ Reset kartu
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    audioRef.current?.pause();
-                    if (capsule) setOrdersDB([capsule]);
-                    setCapsuleUnlocked(false);
-                    setCapsulePinInput('');
-                  }}
-                  style={{
-                    backgroundColor: capsuleTokens.accent,
-                    borderColor: capsuleTokens.border,
-                    color: isPinkCapsule ? '#FFFFFF' : capsuleTokens.textMain,
-                  }}
-                  className="min-h-11 px-3 py-2 rounded-full border-2 font-bold text-xs cursor-pointer"
-                >
-                  🔒 Kunci
-                </button>
+                <div className="flex items-center gap-2">
+                  {capsuleOpenedIds.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCapsuleOpenedIds([]);
+                        setCapsuleEnergy(40);
+                        setCapsuleCustomFood('');
+                        setCapsuleWorryText('');
+                        setActiveModalCardKey(null);
+                        showToast('Progres kartu direset.');
+                      }}
+                      className="min-h-11 rounded-full border-2 bg-white px-3 py-2 font-bold cursor-pointer"
+                    >
+                      ↻ Reset kartu
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      audioRef.current?.pause();
+                      if (capsule) setOrdersDB([capsule]);
+                      setCapsuleUnlocked(false);
+                      setCapsulePinInput('');
+                    }}
+                    style={{
+                      backgroundColor: capsuleTokens.accent,
+                      borderColor: capsuleTokens.border,
+                      color: isPinkCapsule ? '#FFFFFF' : capsuleTokens.textMain,
+                    }}
+                    className="min-h-11 px-3 py-2 rounded-full border-2 font-bold text-xs cursor-pointer"
+                  >
+                    🔒 Kunci
+                  </button>
+                </div>
               </div>
 
               {/* Interactive Companion Hero Banner */}
@@ -258,7 +281,7 @@ export default function Recipient({
                         className="absolute top-0 left-0 right-0 h-1.5"
                       />
                       <div>
-                        <div className="flex items-center justify-between gap-2 mb-2.5 pt-1">
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 pt-1">
                           <span
                             style={{
                               backgroundColor: st.pill,
@@ -275,6 +298,7 @@ export default function Recipient({
                           >
                             {opened ? '✓ Dibuka' : '● Baru'}
                           </span>
+                          {k === 'special' && <TimeLockBadge unlockAt={c.unlockAt} />}
                         </div>
                         <h3
                           style={{ color: capsuleTokens.textMain }}
@@ -283,7 +307,9 @@ export default function Recipient({
                           {c.title}
                         </h3>
                         <p className="text-sm text-zinc-600 mt-2 line-clamp-2 leading-relaxed break-words">
-                          {c.body}
+                          {k === 'special' && countdown(c.unlockAt, Date.now()).locked
+                            ? 'Surat dan foto rahasia menunggu tanggal spesialmu.'
+                            : c.body}
                         </p>
                       </div>
                       <div

@@ -26,7 +26,7 @@ export default function Landing() {
     isDark,
     triggerHoverGlitter: paused ? () => {} : fx.triggerHoverGlitter,
     navigateTo(route: string) {
-      if (route === '/capsule') setDemoOpen(true);
+      if (route === '/capsule') router.push('/demo/kapsul');
       else router.push(route);
     },
     goToOrderWithTheme(theme: 'pasangan' | 'sahabat') {

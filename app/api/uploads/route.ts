@@ -3,12 +3,12 @@ import { database } from '@/lib/server';
 import { NextResponse } from 'next/server';
 export async function POST(request: Request) {
   const { kind, size, type } = await request.json();
-  const receipt = kind === 'receipt';
+  const image = kind !== 'audio';
   if (
-    !['receipt', 'audio'].includes(kind) ||
+    !['receipt', 'audio', 'photo'].includes(kind) ||
     !(size > 0) ||
-    size > (receipt ? 5 : 20) * 1024 * 1024 ||
-    !(receipt ? ['image/png', 'image/jpeg'].includes(type) : type === 'audio/mpeg')
+    size > (image ? 5 : 20) * 1024 * 1024 ||
+    !(image ? ['image/png', 'image/jpeg'].includes(type) : type === 'audio/mpeg')
   )
     return NextResponse.json({ error: 'Format atau ukuran file tidak valid.' }, { status: 400 });
   const secret = process.env.CLOUDINARY_API_SECRET;
@@ -27,13 +27,13 @@ export async function POST(request: Request) {
       { status: 429 },
     );
   const timestamp = Math.floor(Date.now() / 1000);
-  const folder = `kapsul/${receipt ? 'receipts' : 'audio'}`;
+  const folder = `kapsul/${kind === 'receipt' ? 'receipts' : kind === 'photo' ? 'photos' : 'audio'}`;
   const signature = createHash('sha1')
     .update(`folder=${folder}&timestamp=${timestamp}&type=authenticated${secret}`)
     .digest('hex');
   return NextResponse.json({
     cloud: process.env.CLOUDINARY_CLOUD_NAME,
-    resource: receipt ? 'image' : 'video',
+    resource: image ? 'image' : 'video',
     fields: {
       api_key: process.env.CLOUDINARY_API_KEY,
       timestamp: String(timestamp),

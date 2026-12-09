@@ -113,8 +113,19 @@ export default function Select({
         }}
       >
         <span>{options[selected]?.label || 'Tidak ada pilihan'}</span>
-        <span aria-hidden="true" className={open ? 'select-chevron is-open' : 'select-chevron'}>
-          ⌄
+        <span aria-hidden="true" className="select-chevron">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d={open ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6'} />
+          </svg>
         </span>
       </button>
       {open && (

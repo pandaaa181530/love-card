@@ -124,8 +124,8 @@ export default function Hero({
         </button>
       </div>
 
-      <div className="mt-5">
-        <Price />
+      <div className="mt-5 text-xs flex flex-wrap items-center justify-center gap-2">
+        <span>Sekali bayar</span> <Price /> <span>· Tautan aktif selamanya</span>
       </div>
       {/* Interactive Tactile Artifact Showcase */}
       <div className="mt-14 sm:mt-16 max-w-xl mx-auto relative">
@@ -158,8 +158,8 @@ export default function Hero({
               : 'bg-white/95 border-zinc-200/90 shadow-[0_24px_60px_-20px_rgba(217,119,6,0.16)]'
           }`}
         >
-          <div className="bg-gradient-to-br from-[#FFFDF5] via-[#FFF9E6] to-[#FFFBEB] border border-[#FCD34D] rounded-[1.5rem] p-6 sm:p-8 text-left relative overflow-hidden">
-            <div className="flex items-center justify-between text-xs mb-6">
+          <div className="bg-gradient-to-br from-[#FFFDF5] via-[#FFF9E6] to-[#FFFBEB] border border-[#FCD34D] rounded-[1.5rem] p-4 sm:p-8 text-left relative overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-6">
               <span className="font-mono font-semibold text-amber-900/90 bg-white/85 px-2.5 py-0.5 rounded-lg border border-amber-200/70">
                 kapsul.id/budi-ani
               </span>
@@ -183,8 +183,8 @@ export default function Hero({
 
             {/* Interactive Mini Envelope Strip */}
             <div className="mt-7 pt-5 border-t border-amber-200/80 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-xs text-amber-950 font-semibold">
-                <Mail className="w-3.5 h-3.5 text-amber-700" />
+              <div className="flex min-w-0 items-center gap-2 text-xs text-amber-950 font-semibold">
+                <Mail className="w-3.5 h-3.5 shrink-0 text-amber-700" />
                 <span>Ketuk untuk merasakan animasi amplop 3D</span>
               </div>
               <button
@@ -193,7 +193,7 @@ export default function Hero({
                 onClick={() => {
                   handleStartEnvelope('kangen');
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#3E2723] hover:opacity-95 text-[#FFFDF5] text-xs font-semibold shadow-xs cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-11 px-4 py-2 rounded-xl bg-[#3E2723] hover:opacity-95 text-[#FFFDF5] text-xs font-semibold shadow-xs cursor-pointer"
               >
                 <span>Buka Amplop 3D</span>
                 <ArrowRight className="w-3.5 h-3.5" />

@@ -1,4 +1,5 @@
 @import 'tailwindcss' source(none);
+@import 'react-datepicker/dist/react-datepicker.css';
 @source './';
 @source '../components';
 
@@ -91,10 +92,11 @@ html.theme-ripple-transition::view-transition-group(root) {
   cursor: not-allowed;
 }
 .select-chevron {
-  transition: transform 0.18s;
-}
-.select-chevron.is-open {
-  transform: rotate(180deg);
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
 }
 .select-menu {
   position: absolute;
@@ -110,6 +112,15 @@ html.theme-ripple-transition::view-transition-group(root) {
   border-radius: 16px;
   padding: 6px;
   box-shadow: 0 12px 35px #241c2124;
+  animation: dropdown-fade-in 150ms ease-out;
+}
+@keyframes dropdown-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 .select-menu.select-above {
   top: auto;
@@ -251,9 +262,272 @@ html {
   border-radius: 50%;
   font-size: 22px;
 }
-:where(a, button, input, textarea, select):focus-visible {
+:where(a, button):focus-visible {
   outline: 2px solid var(--rose);
   outline-offset: 4px;
+}
+input:not([type='file']):focus,
+textarea:focus,
+select:focus,
+.input-group:focus-within,
+.photo-upload:focus-within,
+.select-trigger:focus-visible,
+.date-time-trigger:focus-visible {
+  outline: none;
+  border-color: var(--rose) !important;
+  box-shadow: inset 0 0 0 1px var(--rose);
+}
+.input-group input:focus {
+  box-shadow: none;
+}
+.date-time-picker,
+.date-time-picker .react-datepicker-wrapper,
+.date-time-picker .react-datepicker__input-container {
+  width: 100%;
+  min-width: 0;
+}
+.date-time-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  font-size: 12px;
+  cursor: pointer;
+}
+.date-time-control {
+  position: relative;
+}
+.date-time-control:has(.date-time-clear) .date-time-trigger {
+  padding-right: 44px;
+}
+.date-time-value,
+.date-time-placeholder {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.date-time-placeholder {
+  color: var(--muted);
+}
+.date-time-clear {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: 12px;
+}
+.date-time-clear:hover {
+  color: var(--rose);
+}
+.date-time-picker .react-datepicker-popper {
+  z-index: 170;
+  padding-block: 12px;
+}
+.capsule-calendar.react-datepicker {
+  width: min(292px, calc(100vw - 24px));
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+  font-family: var(--font-sans);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 12px 35px #241c2124;
+  animation: dropdown-fade-in 150ms ease-out;
+}
+.capsule-calendar .react-datepicker__month-container {
+  width: 100%;
+  float: none;
+}
+.capsule-calendar .react-datepicker__header {
+  border: 0;
+  background: transparent;
+  padding: 0 0 8px;
+}
+.date-time-month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.date-time-month-nav button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 22px;
+  cursor: pointer;
+}
+.date-time-month-nav button:hover {
+  background: var(--blush);
+}
+.capsule-calendar .react-datepicker__day-names,
+.capsule-calendar .react-datepicker__week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.capsule-calendar .react-datepicker__month {
+  margin: 0;
+}
+.capsule-calendar .react-datepicker__day,
+.capsule-calendar .react-datepicker__day-name {
+  width: auto;
+  min-width: 0;
+  margin: 1px;
+  line-height: 32px;
+  border-radius: 12px;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+}
+.capsule-calendar .react-datepicker__day-name {
+  color: var(--muted);
+  font-size: 10px;
+}
+.capsule-calendar .react-datepicker__day--outside-month {
+  visibility: hidden;
+}
+.capsule-calendar .react-datepicker__day:hover,
+.capsule-calendar .react-datepicker__day--keyboard-selected {
+  background: var(--blush);
+}
+.capsule-calendar .react-datepicker__day--selected,
+.capsule-calendar .react-datepicker__day--selected:hover {
+  background: #e11d48;
+  color: #fff;
+}
+:root[data-color-scheme='dark'] .capsule-calendar .react-datepicker__day--selected {
+  background: #fb7185;
+  color: #18181b;
+}
+.capsule-calendar .react-datepicker__input-time-container {
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  float: none;
+  clear: both;
+  text-align: left;
+}
+.capsule-calendar .react-datepicker-time__caption {
+  display: none;
+}
+.capsule-calendar .react-datepicker__input-time-container .react-datepicker-time__input-container,
+.capsule-calendar .react-datepicker__input-time-container .react-datepicker-time__input {
+  display: block;
+  margin: 0;
+}
+.date-time-fields {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.date-time-caption {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.date-time-values {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 146px;
+  min-width: 0;
+  font-family: monospace;
+}
+.date-time-values .select-trigger {
+  min-height: 36px;
+  padding: 6px;
+  gap: 2px;
+  border-radius: 8px;
+  font-size: 11px;
+}
+.date-time-values .custom-select {
+  flex: 1;
+  width: auto;
+  min-width: 36px;
+}
+.date-time-values .select-chevron {
+  display: none;
+}
+.date-time-values .select-menu {
+  min-width: 64px;
+}
+.date-time-fields .select-menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+.date-time-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  clear: both;
+}
+.capsule-calendar .react-datepicker__children-container {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.date-time-footer button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+}
+.date-time-footer button:first-child {
+  padding-left: 0;
+  color: var(--rose);
+  text-decoration: underline;
+}
+.date-time-footer button:last-child {
+  background: #18181b;
+  color: #fff;
+}
+:root[data-color-scheme='dark'] .date-time-footer button:last-child {
+  background: #fcd34d;
+  color: #18181b;
+}
+@media (max-width: 639px) {
+  .date-time-picker .react-datepicker-popper {
+    position: relative !important;
+    transform: none !important;
+    inset: auto !important;
+    width: 100%;
+    margin-top: 12px;
+    padding: 0;
+  }
+  .date-time-picker .react-datepicker-popper > div,
+  .capsule-calendar.react-datepicker {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .select-menu,
+  .capsule-calendar.react-datepicker {
+    animation: none;
+  }
 }
 .landing {
   background:
@@ -373,15 +647,15 @@ html {
   animation: cupid-arrow 2.8s infinite;
 }
 .envelope-scene {
-  width: 310px;
-  height: 275px;
+  width: min(310px, 100%);
+  min-height: 275px;
   display: grid;
   place-items: center;
   perspective: 1200px;
 }
 .envelope-button {
-  width: 290px;
-  height: 190px;
+  width: min(290px, 90%);
+  aspect-ratio: 29 / 19;
   position: relative;
   transform-style: preserve-3d;
   cursor: pointer;
@@ -431,8 +705,9 @@ html {
 }
 .envelope-seal {
   position: absolute;
-  top: 80px;
-  left: 125px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   width: 40px;
   height: 40px;
   background: #b92c50;
@@ -852,6 +1127,20 @@ html {
   }
   to {
     transform: translateY(-30px) translateZ(280px) scale(1.36);
+    opacity: 0;
+  }
+}
+@media (max-width: 399px) {
+  .stage-zooming .envelope-paper {
+    animation-name: paper-forward-compact;
+  }
+}
+@keyframes paper-forward-compact {
+  from {
+    transform: translateY(-96px) rotateX(14deg) translateZ(26px);
+  }
+  to {
+    transform: translateY(-30px) translateZ(60px) scale(1.1);
     opacity: 0;
   }
 }

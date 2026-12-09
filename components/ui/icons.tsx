@@ -30,6 +30,20 @@ export const Sun = (props: IconProps) => (
   </IconBase>
 );
 
+export const Calendar = (props: IconProps) => (
+  <IconBase {...props}>
+    <rect x="3" y="5" width="18" height="16" rx="2" />
+    <path d="M16 3v4M8 3v4M3 11h18" />
+  </IconBase>
+);
+
+export const Clock = (props: IconProps) => (
+  <IconBase {...props}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </IconBase>
+);
+
 export const Moon = (props: IconProps) => (
   <IconBase {...props}>
     <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />

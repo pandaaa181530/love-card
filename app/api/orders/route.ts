@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { assetUrl, database, requireAdmin } from '@/lib/server';
 import { verifiedAsset } from '@/lib/cloudinary';
 import { formatIDR, validPricing } from '@/lib/pricing';
+import { validAnniversary } from '@/lib/anniversary';
 
 const keys = ['kangen', 'capek', 'lapar', 'malam', 'debat', 'special'];
 function view(row: Record<string, any>, admin = false) {
@@ -15,7 +16,15 @@ function view(row: Record<string, any>, admin = false) {
     waNumber: row.wa_number,
     songTitle: row.song_title,
     audioUrl: row.audio_url ? assetUrl(row.audio_url) : '',
-    cards: row.cards,
+    cards: {
+      ...row.cards,
+      special: {
+        ...row.cards.special,
+        polaroidPhotos: row.cards.special.polaroidPhotos?.map((src: string) =>
+          src ? assetUrl(src) : '',
+        ),
+      },
+    },
     status: row.status,
     payment: {
       verified: row.payment_verified,
@@ -97,6 +106,7 @@ export async function POST(request: Request) {
     const payload = JSON.parse(String(form.get('order')));
     const receipt = JSON.parse(String(form.get('receipt')));
     const audio = form.get('audio') ? JSON.parse(String(form.get('audio'))) : null;
+    const photos = form.get('photos') ? JSON.parse(String(form.get('photos'))) : [];
     const { data: setting, error: priceError } = await db
       .from('pricing_settings')
       .select('price,anchor_price')
@@ -122,6 +132,9 @@ export async function POST(request: Request) {
       !validText(payload.senderName, 80) ||
       !validText(payload.payerName, 120) ||
       !validText(payload.songTitle, 200) ||
+      !Array.isArray(photos) ||
+      photos.length > 3 ||
+      !validAnniversary(payload.cards?.special || {}) ||
       !keys.every(
         (key) =>
           validText(payload.cards?.[key]?.tag, 100) &&
@@ -140,8 +153,33 @@ export async function POST(request: Request) {
     });
     if (slugError) throw slugError;
     if (!available) return NextResponse.json({ error: 'URL sudah digunakan.' }, { status: 409 });
-    const receiptUrl = await verifiedAsset(receipt, true);
-    const audioUrl = audio ? await verifiedAsset(audio, false) : '';
+    const receiptUrl = await verifiedAsset(receipt, 'receipt');
+    const audioUrl = audio ? await verifiedAsset(audio, 'audio') : '';
+    const photoUrls = await Promise.all(
+      photos.map((photo: unknown) => (photo ? verifiedAsset(photo, 'photo') : '')),
+    );
+    const cards = Object.fromEntries(
+      keys.map((key) => {
+        const card = payload.cards[key];
+        return [
+          key,
+          {
+            tag: card.tag,
+            title: card.title,
+            body: card.body,
+            ...(key === 'special'
+              ? {
+                  unlockAt: card.unlockAt || undefined,
+                  polaroidTemplate: card.polaroidTemplate,
+                  polaroidCaption: card.polaroidCaption,
+                  polaroidBackNote: card.polaroidBackNote,
+                  polaroidPhotos: photoUrls,
+                }
+              : {}),
+          },
+        ];
+      }),
+    );
     const { data, error } = await db
       .from('orders')
       .insert({
@@ -152,7 +190,7 @@ export async function POST(request: Request) {
         pin: payload.pin,
         wa_number: payload.waNumber,
         song_title: payload.songTitle,
-        cards: payload.cards,
+        cards,
         payer_name: payload.payerName,
         receipt_url: receiptUrl,
         audio_url: audioUrl,

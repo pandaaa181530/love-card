@@ -30,6 +30,7 @@ try {
     assert.ok(!html.includes('Auto-Isi'), 'No demo bypass');
     assert.ok(!/href="\/admin(?:["/?#])/.test(html), 'No public admin link');
     if (path === '/') {
+      assert.ok(html.includes('href="/demo/kapsul"'), 'Demo navigation opens the full capsule');
       assert.ok(html.includes('Buka Amplop 3D'), 'Landing reference envelope demo exists');
       assert.ok(
         html.includes('Warm Amber') && html.includes('Soft Rose'),
@@ -55,6 +56,19 @@ try {
         html.includes('K-Pop Pink — Edisi Sahabat') && html.includes('role="combobox"'),
         'Friend theme preselected in custom select',
       );
+  }
+  for (const theme of ['pasangan', 'sahabat']) {
+    const result = await fetch(`http://127.0.0.1:${port}/demo/kapsul?theme=${theme}`);
+    assert.equal(result.status, 200, 'Demo works without a database');
+    const html = await result.text();
+    assert.ok(
+      html.includes('Kapsul demo') && html.includes('1234'),
+      'Demo is labelled with its PIN',
+    );
+    assert.ok(html.includes(theme === 'sahabat' ? 'Sahabatmu' : 'Orang Tersayang'));
+    assert.ok(!html.includes('Tautan kapsul'), 'Demo uses the recipient interface');
+    assert.ok(!html.includes('Informasi demo'), 'No separate demo information bar');
+    assert.ok(html.includes('PIN demo:'), 'Demo PIN is shown inside the safe');
   }
   const legacy = await fetch(`http://127.0.0.1:${port}/order?theme=sahabat`, {
     redirect: 'manual',

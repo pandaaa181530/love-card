@@ -21,7 +21,7 @@ export default function EnvelopeDemo({ onClose }: { onClose: () => void }) {
   }, [onClose]);
   return (
     <div
-      className="fixed inset-0 z-[160] grid place-items-center bg-black/60 backdrop-blur-sm p-5"
+      className="fixed inset-0 z-[160] grid place-items-center bg-black/60 backdrop-blur-sm p-4"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -30,7 +30,7 @@ export default function EnvelopeDemo({ onClose }: { onClose: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-label="Demo amplop 3D"
-        className="demo-dialog relative rounded-3xl border p-8 w-full max-w-md text-center"
+        className="demo-dialog relative rounded-3xl border p-5 pt-14 sm:p-8 sm:pt-14 w-full min-w-0 max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto text-center"
         onKeyDown={(event) => {
           if (event.key === 'Tab') {
             const buttons =
@@ -52,7 +52,7 @@ export default function EnvelopeDemo({ onClose }: { onClose: () => void }) {
           onClick={onClose}
           type="button"
           aria-label="Tutup demo"
-          className="absolute top-4 right-4 p-2 cursor-pointer"
+          className="absolute top-2 right-2 z-10 w-11 h-11 grid place-items-center rounded-full cursor-pointer"
         >
           <X />
         </button>

@@ -1,13 +1,17 @@
 'use client';
 import Select from '../ui/select';
+import AnniversaryConfig from './anniversary-config';
 import Price from '../ui/price';
 import { usePricing } from '../pricing-provider';
 import { formatIDR } from '@/lib/pricing';
-import { ThemeMode, CARD_KEYS, CARD_LABELS, CARD_SHORT_TABS, cloneDefaultCards } from './model';
+import { ThemeMode, CARD_KEYS, CARD_LABELS, CARD_SHORT_TABS } from './model';
 
 import type { CapsuleController } from './use-capsule-controller';
 type Props = Pick<
   CapsuleController,
+  | 'handlePolaroidPhotoUpload'
+  | 'processingPhotos'
+  | 'resetDraftCards'
   | 'step'
   | 'confirmation'
   | 'setConfirmationCopied'
@@ -40,6 +44,9 @@ type Props = Pick<
   | 'busy'
 >;
 export default function OrderForm({
+  handlePolaroidPhotoUpload,
+  processingPhotos,
+  resetDraftCards,
   step,
   confirmation,
   setConfirmationCopied,
@@ -125,7 +132,7 @@ export default function OrderForm({
             <button
               type="button"
               onClick={() => {
-                setDraftCards(cloneDefaultCards(formTheme));
+                resetDraftCards();
                 showToast('Template kartu direset.');
               }}
               className="px-3.5 py-2 rounded-xl bg-white hover:bg-zinc-50 border border-[#E4E4E7] text-xs font-medium text-zinc-700 active:scale-[0.985] cursor-pointer"
@@ -148,7 +155,7 @@ export default function OrderForm({
                 setFormPin('1234');
                 setFormWa('6281234567890');
                 setFormPayer('Rani');
-                setDraftCards(cloneDefaultCards(formTheme));
+                resetDraftCards();
                 showToast('Contoh terisi. Ganti identitas dan PIN sebelum mengirim.');
               }}
             >
@@ -180,7 +187,7 @@ export default function OrderForm({
                   <label className="block text-xs font-medium text-zinc-700 mb-1.5">
                     Request URL (Slug)
                   </label>
-                  <div className="flex items-center rounded-xl bg-[#FAFAF9] border border-[#E4E4E7] focus-within:border-zinc-900 focus-within:bg-white overflow-hidden">
+                  <div className="input-group flex items-center rounded-xl bg-[#FAFAF9] border border-[#E4E4E7] overflow-hidden">
                     <span className="pl-3.5 pr-1 text-xs font-mono text-zinc-400">kapsul.id/</span>
                     <input
                       type="text"
@@ -205,7 +212,7 @@ export default function OrderForm({
                     value={formRecipient}
                     onChange={(e) => setFormRecipient(e.target.value)}
                     placeholder="Nadia"
-                    className="w-full rounded-xl bg-[#FAFAF9] border border-[#E4E4E7] focus:border-zinc-900 focus:bg-white focus:outline-none px-3.5 py-2.5 text-sm text-zinc-900"
+                    className="w-full rounded-xl bg-[#FAFAF9] border border-[#E4E4E7] focus:outline-none px-3.5 py-2.5 text-sm text-zinc-900"
                   />
                 </div>
 
@@ -219,7 +226,7 @@ export default function OrderForm({
                     value={formSender}
                     onChange={(e) => setFormSender(e.target.value)}
                     placeholder="Reza"
-                    className="w-full rounded-xl bg-[#FAFAF9] border border-[#E4E4E7] focus:border-zinc-900 focus:bg-white focus:outline-none px-3.5 py-2.5 text-sm text-zinc-900"
+                    className="w-full rounded-xl bg-[#FAFAF9] border border-[#E4E4E7] focus:outline-none px-3.5 py-2.5 text-sm text-zinc-900"
                   />
                 </div>
 
@@ -235,7 +242,7 @@ export default function OrderForm({
                     value={formPin}
                     onChange={(e) => setFormPin(e.target.value)}
                     placeholder="1402"
-                    className="w-full rounded-xl bg-[#FAFAF9] border border-[#E4E4E7] focus:border-zinc-900 focus:bg-white focus:outline-none px-3.5 py-2.5 text-sm font-mono text-zinc-900"
+                    className="w-full rounded-xl bg-[#FAFAF9] border border-[#E4E4E7] focus:outline-none px-3.5 py-2.5 text-sm font-mono text-zinc-900"
                   />
                 </div>
               </div>
@@ -251,7 +258,7 @@ export default function OrderForm({
                     value={formWa}
                     onChange={(e) => setFormWa(e.target.value)}
                     placeholder="6281234567890"
-                    className="w-full rounded-xl bg-[#FAFAF9] border border-[#E4E4E7] focus:border-zinc-900 focus:bg-white focus:outline-none px-3.5 py-2.5 text-sm font-mono text-zinc-900"
+                    className="w-full rounded-xl bg-[#FAFAF9] border border-[#E4E4E7] focus:outline-none px-3.5 py-2.5 text-sm font-mono text-zinc-900"
                   />
                 </div>
 
@@ -302,7 +309,7 @@ export default function OrderForm({
                 <button
                   type="button"
                   onClick={() => {
-                    setDraftCards(cloneDefaultCards(formTheme));
+                    resetDraftCards();
                     showToast('Template 6 kartu dikembalikan');
                   }}
                   className="text-xs font-medium text-zinc-500 hover:text-zinc-900 cursor-pointer"
@@ -368,6 +375,16 @@ export default function OrderForm({
                   placeholder="Isi surat untuk penerima..."
                   className="w-full rounded-lg bg-white border border-[#E4E4E7] focus:border-zinc-900 focus:outline-none p-3 font-serif text-sm text-zinc-800 leading-relaxed resize-none"
                 />
+                {activeCardTab === 'special' && (
+                  <AnniversaryConfig
+                    card={draftCards.special}
+                    processing={processingPhotos}
+                    onPhoto={handlePolaroidPhotoUpload}
+                    onChange={(patch) =>
+                      setDraftCards((prev) => ({ ...prev, special: { ...prev.special, ...patch } }))
+                    }
+                  />
+                )}
               </div>
             </div>
 
@@ -517,7 +534,12 @@ export default function OrderForm({
               </span>
               <button
                 type="submit"
-                disabled={busy || !configured || !process.env.NEXT_PUBLIC_QRIS_IMAGE_URL}
+                disabled={
+                  busy ||
+                  processingPhotos.some(Boolean) ||
+                  !configured ||
+                  !process.env.NEXT_PUBLIC_QRIS_IMAGE_URL
+                }
                 className="px-6 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-medium text-sm active:scale-[0.985] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Kirim Pesanan →

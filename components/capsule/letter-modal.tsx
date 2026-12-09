@@ -1,10 +1,12 @@
 'use client';
 import CapsuleMascot from './mascot';
 import { DEFAULT_CARDS } from './model';
+import SpecialCard from './special-card';
 
 import type { CapsuleController } from './use-capsule-controller';
 type Props = Pick<
   CapsuleController,
+  | 'demo'
   | 'activeModalCardKey'
   | 'activeCapsuleOrder'
   | 'setActiveModalCardKey'
@@ -23,6 +25,7 @@ type Props = Pick<
   | 'handleDestroyWorry'
 >;
 export default function LetterModal({
+  demo,
   activeModalCardKey,
   activeCapsuleOrder,
   setActiveModalCardKey,
@@ -92,18 +95,22 @@ export default function LetterModal({
                   </button>
                 </div>
 
-                <div
-                  className={`${
-                    isNight
-                      ? 'bg-[#282463] border-indigo-400/40 text-indigo-100'
-                      : 'bg-white border-zinc-200 text-zinc-800'
-                  } border rounded-2xl p-4 sm:p-6 font-serif text-base sm:text-lg leading-relaxed space-y-2`}
-                >
-                  <p>{c.body}</p>
-                  <p className="font-sans text-xs font-bold opacity-75 pt-2">
-                    — {activeCapsuleOrder.senderName} {isPinkCapsule ? '💖' : '💛'}
-                  </p>
-                </div>
+                {activeModalCardKey === 'special' ? (
+                  <SpecialCard order={activeCapsuleOrder} showToast={showToast} />
+                ) : (
+                  <div
+                    className={`${
+                      isNight
+                        ? 'bg-[#282463] border-indigo-400/40 text-indigo-100'
+                        : 'bg-white border-zinc-200 text-zinc-800'
+                    } border rounded-2xl p-4 sm:p-6 font-serif text-base sm:text-lg leading-relaxed space-y-2`}
+                  >
+                    <p>{c.body}</p>
+                    <p className="font-sans text-xs font-bold opacity-75 pt-2">
+                      — {activeCapsuleOrder.senderName} {isPinkCapsule ? '💖' : '💛'}
+                    </p>
+                  </div>
+                )}
 
                 {activeModalCardKey === 'kangen' && (
                   <div className="space-y-3">
@@ -239,12 +246,18 @@ export default function LetterModal({
                       value={capsuleCustomFood}
                       onChange={(e) => setCapsuleCustomFood(e.target.value)}
                       placeholder="Contoh: Seblak, Ramen, Boba, Matcha..."
-                      className="w-full rounded-xl bg-zinc-50 border border-zinc-300 focus:border-zinc-900 focus:bg-white focus:outline-none px-3.5 py-2 text-xs font-semibold text-zinc-900"
+                      className="w-full rounded-xl bg-zinc-50 border border-zinc-300 focus:outline-none px-3.5 py-2 text-xs font-semibold text-zinc-900"
                     />
                     <button
                       type="button"
                       onClick={(e) => {
                         spawnHearts(e, activeCapsuleOrder.theme, 12);
+                        if (demo) {
+                          showToast(
+                            `Contoh permintaan: Aku ingin ${chosenFood}. Pada kapsul asli, pesan ini dikirim ke WhatsApp pengirim.`,
+                          );
+                          return;
+                        }
                         const msg = isPinkCapsule
                           ? `Bestie!! Aku lagi pengen ${chosenFood} nih, ayo gas hangout/jajan! Saranghae bestie terbaikku 💖🎤`
                           : `Aku mau makan ${chosenFood} maaciww sayang lopyu banyak-banyak`;

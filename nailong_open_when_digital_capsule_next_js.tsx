@@ -187,6 +187,58 @@ const Star = (props: IconProps) => (
   </IconBase>
 );
 
+const Clock = (props: IconProps) => (
+  <IconBase {...props}>
+    <circle cx="12" cy="12" r="10" />
+    <polyline points="12 6 12 12 16 14" />
+  </IconBase>
+);
+
+const Camera = (props: IconProps) => (
+  <IconBase {...props}>
+    <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+    <circle cx="12" cy="13" r="3" />
+  </IconBase>
+);
+
+const RefreshCw = (props: IconProps) => (
+  <IconBase {...props}>
+    <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+    <path d="M21 3v5h-5" />
+    <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+    <path d="M8 16H3v5" />
+  </IconBase>
+);
+
+const Download = (props: IconProps) => (
+  <IconBase {...props}>
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+    <polyline points="7 10 12 15 17 10" />
+    <line x1="12" x2="12" y1="15" y2="3" />
+  </IconBase>
+);
+
+const Calendar = (props: IconProps) => (
+  <IconBase {...props}>
+    <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+    <line x1="16" x2="16" y1="2" y2="6" />
+    <line x1="8" x2="8" y1="2" y2="6" />
+    <line x1="3" x2="21" y1="10" y2="10" />
+  </IconBase>
+);
+
+const ChevronLeft = (props: IconProps) => (
+  <IconBase {...props}>
+    <path d="m15 18-6-6 6-6" />
+  </IconBase>
+);
+
+const ChevronRight = (props: IconProps) => (
+  <IconBase {...props}>
+    <path d="m9 18 6-6-6-6" />
+  </IconBase>
+);
+
 /* ============================================================================
    1. TYPES & INTERFACES
    ============================================================================ */
@@ -196,11 +248,18 @@ type ColorScheme = 'light' | 'dark';
 type CardKey = 'kangen' | 'capek' | 'lapar' | 'malam' | 'debat' | 'special';
 type OrderStatus = 'pending' | 'published';
 type AdminOrderFilter = 'all' | 'unverified' | 'published';
+type PolaroidTemplateKey = 'rose-love' | 'warm-amber' | 'midnight-star' | 'minimal-cream';
 
 interface CardItem {
   tag: string;
   title: string;
   body: string;
+  unlockAt?: string;
+  polaroidTemplate?: PolaroidTemplateKey;
+  polaroidPhotos?: string[];
+  polaroidImage?: string;
+  polaroidCaption?: string;
+  polaroidBackNote?: string;
 }
 
 interface CapsuleOrder {
@@ -223,18 +282,9 @@ interface CapsuleOrder {
 }
 
 /* ============================================================================
-   2. DEFAULT DATA & MOCK RECEIPT GENERATOR
+   2. DEFAULT CARDS, RECEIPT GENERATOR & SEED ORDERS
    ============================================================================ */
 const CARD_KEYS: CardKey[] = ['kangen', 'capek', 'lapar', 'malam', 'debat', 'special'];
-
-const CARD_LABELS: Record<CardKey, string> = {
-  kangen: 'Kartu #1 • Lagi Kangen',
-  capek: 'Kartu #2 • Recharge Energi',
-  lapar: 'Kartu #3 • Traktiran',
-  malam: 'Kartu #4 • Tengah Malam',
-  debat: 'Kartu #5 • Beda Pendapat',
-  special: 'Kartu #6 • Hari Spesial',
-};
 
 const CARD_SHORT_TABS: Record<CardKey, string> = {
   kangen: '1. Kangen',
@@ -243,6 +293,15 @@ const CARD_SHORT_TABS: Record<CardKey, string> = {
   malam: '4. Tengah Malam',
   debat: '5. Beda Pendapat',
   special: '6. Hari Spesial',
+};
+
+const CARD_EDITOR_TITLES: Record<CardKey, string> = {
+  kangen: 'Kartu #1 • Lagi Kangen',
+  capek: 'Kartu #2 • Recharge Energi',
+  lapar: 'Kartu #3 • Traktiran',
+  malam: 'Kartu #4 • Tengah Malam',
+  debat: 'Kartu #5 • Beda Pendapat',
+  special: 'Kartu #6 • Hari Spesial (Time-Locked + 3-Grid Polaroid)',
 };
 
 const DEFAULT_CARDS: Record<CardKey, CardItem> = {
@@ -275,6 +334,11 @@ const DEFAULT_CARDS: Record<CardKey, CardItem> = {
     tag: 'Hari Spesial',
     title: 'Buka saat Anniversary / Hari Spesial',
     body: 'Selamat hari spesial kita! Terima kasih sudah bertahan, bertumbuh, dan tertawa bersama sejauh ini.',
+    unlockAt: '',
+    polaroidTemplate: 'rose-love',
+    polaroidPhotos: ['', '', ''],
+    polaroidCaption: 'Kenangan Spesial Kita',
+    polaroidBackNote: 'Di balik foto ini ada doa kecil: semoga kita selalu punya alasan untuk tertawa bersama.',
   },
 };
 
@@ -298,6 +362,105 @@ function createReceiptSVG(payer: string, amount: string, ref: string): string {
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
+function createPolaroidMemorySVG(theme: ThemeMode, label: string, slotIndex = 0): string {
+  const isPink = theme === 'sahabat';
+  const palettes = isPink
+    ? [
+        ['#FCE7F3', '#FBCFE8', '#EC4899', '#831843'],
+        ['#FFE4E6', '#FECDD3', '#E11D48', '#881337'],
+        ['#FDF2F8', '#F5D0FE', '#DB2777', '#701A75'],
+      ]
+    : [
+        ['#FEF3C7', '#FDE68A', '#D97706', '#78350F'],
+        ['#FFEDD5', '#FED7AA', '#EA580C', '#7C2D12'],
+        ['#FEF9C3', '#FDE047', '#CA8A04', '#713F12'],
+      ];
+  const [bg1, bg2, accent, ink] = palettes[slotIndex % palettes.length];
+  const tags = ['MOMENT #01', 'MOMENT #02', 'MOMENT #03'];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="220" viewBox="0 0 360 220">
+    <defs>
+      <linearGradient id="g${slotIndex}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${bg1}"/>
+        <stop offset="100%" stop-color="${bg2}"/>
+      </linearGradient>
+    </defs>
+    <rect width="360" height="220" fill="url(#g${slotIndex})"/>
+    <circle cx="64" cy="48" r="28" fill="#FFFFFF" opacity="0.5"/>
+    <circle cx="300" cy="172" r="36" fill="#FFFFFF" opacity="0.4"/>
+    <path d="M180 132 C180 132 142 106 142 82 C142 68 153 59 166 59 C174 59 178.5 64 180 68.5 C181.5 64 186 59 194 59 C207 59 218 68 218 82 C218 106 180 132 180 132 Z" fill="${accent}" opacity="0.88"/>
+    <text x="180" y="164" font-family="Georgia, serif" font-size="14" font-weight="700" fill="${ink}" text-anchor="middle">${label}</text>
+    <text x="180" y="184" font-family="sans-serif" font-size="10" font-weight="700" fill="${ink}" opacity="0.7" text-anchor="middle">${tags[slotIndex % 3]}</text>
+  </svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
+const POLAROID_TEMPLATES: Record<
+  PolaroidTemplateKey,
+  {
+    name: string;
+    frameBg: string;
+    frameBorder: string;
+    textColor: string;
+    subTextColor: string;
+    accentHex: string;
+    canvasBg1: string;
+    canvasBg2: string;
+    canvasBorder: string;
+    canvasInk: string;
+  }
+> = {
+  'rose-love': {
+    name: 'Rose Love Film',
+    frameBg: 'bg-gradient-to-b from-[#FFF1F5] via-[#FFE4EC] to-[#FFD6E3]',
+    frameBorder: 'border-rose-300',
+    textColor: 'text-rose-950',
+    subTextColor: 'text-rose-700',
+    accentHex: '#E11D48',
+    canvasBg1: '#FFF1F5',
+    canvasBg2: '#FFD6E3',
+    canvasBorder: '#FDA4AF',
+    canvasInk: '#881337',
+  },
+  'warm-amber': {
+    name: 'Warm Amber Vintage',
+    frameBg: 'bg-gradient-to-b from-[#FFFDF5] via-[#FEF3C7] to-[#FDE68A]',
+    frameBorder: 'border-amber-300',
+    textColor: 'text-amber-950',
+    subTextColor: 'text-amber-800',
+    accentHex: '#D97706',
+    canvasBg1: '#FFFDF5',
+    canvasBg2: '#FDE68A',
+    canvasBorder: '#FCD34D',
+    canvasInk: '#78350F',
+  },
+  'midnight-star': {
+    name: 'Midnight Starlight',
+    frameBg: 'bg-gradient-to-b from-[#1E1B4B] via-[#272361] to-[#312E81]',
+    frameBorder: 'border-indigo-400/70',
+    textColor: 'text-indigo-50',
+    subTextColor: 'text-indigo-200',
+    accentHex: '#F472B6',
+    canvasBg1: '#1E1B4B',
+    canvasBg2: '#312E81',
+    canvasBorder: '#818CF8',
+    canvasInk: '#EEF2FF',
+  },
+  'minimal-cream': {
+    name: 'Minimalist Cream',
+    frameBg: 'bg-gradient-to-b from-[#FFFFFF] via-[#FAFAF9] to-[#F4F4F5]',
+    frameBorder: 'border-zinc-300',
+    textColor: 'text-zinc-900',
+    subTextColor: 'text-zinc-500',
+    accentHex: '#18181B',
+    canvasBg1: '#FFFFFF',
+    canvasBg2: '#F4F4F5',
+    canvasBorder: '#D4D4D8',
+    canvasInk: '#18181B',
+  },
+};
+
+const DEFAULT_FUTURE_LOCK_ISO = '2026-12-25T00:00';
+
 const INITIAL_ORDERS: CapsuleOrder[] = [
   {
     id: 'ORD-001',
@@ -308,7 +471,22 @@ const INITIAL_ORDERS: CapsuleOrder[] = [
     pin: '1126',
     waNumber: '6282266317015',
     songTitle: 'Nadhif Basalamah — Bergema Sampai Selamanya',
-    cards: cloneDefaultCards(),
+    cards: {
+      ...cloneDefaultCards(),
+      special: {
+        ...DEFAULT_CARDS.special,
+        unlockAt: DEFAULT_FUTURE_LOCK_ISO,
+        polaroidTemplate: 'rose-love',
+        polaroidPhotos: [
+          createPolaroidMemorySVG('pasangan', 'Pertama Kali Ketemu', 0),
+          createPolaroidMemorySVG('pasangan', 'Malam Jadian Kita', 1),
+          createPolaroidMemorySVG('pasangan', 'Anniversary Berdua', 2),
+        ],
+        polaroidCaption: '25 Des • Budi & Ani Photobooth Strip',
+        polaroidBackNote:
+          'Di balik foto ini ada satu janji kecil: sejauh apa pun langkah kita nanti, aku mau selalu pulang ke pelukan kamu. Happy Anniversary sayang ❤️',
+      },
+    },
     payment: {
       verified: true,
       payerName: 'Budi Santoso',
@@ -337,6 +515,16 @@ const INITIAL_ORDERS: CapsuleOrder[] = [
         tag: 'Friendversary',
         title: 'Happy Friendversary ke-5 Tahun',
         body: 'Terima kasih sudah jadi partner cerita paling aman di segala fase hidupku.',
+        unlockAt: '2026-01-01T00:00',
+        polaroidTemplate: 'midnight-star',
+        polaroidPhotos: [
+          createPolaroidMemorySVG('sahabat', 'Konser Bareng', 0),
+          createPolaroidMemorySVG('sahabat', 'Ngopi Sore & Curhat', 1),
+          createPolaroidMemorySVG('sahabat', 'Bestie 5 Tahun', 2),
+        ],
+        polaroidCaption: 'Nadia & Sarah • 5 Years Strip',
+        polaroidBackNote:
+          'Makasih udah selalu dengerin curhat randomku tengah malam. Semoga kita tetap sahabatan sampai nenek-nenek ya bestie! 💖',
       },
     },
     payment: {
@@ -384,51 +572,16 @@ function CapsuleMascot({ theme, mood = 'normal' }: { theme: ThemeMode; mood?: 'n
         <svg viewBox="0 0 104 102" className="w-full h-full" fill="none">
           <circle cx="52" cy="54" r="42" fill="#FCE7F3" opacity="0.9" />
           <circle cx="52" cy="54" r="32" fill="#FBCFE8" opacity="0.75" />
-          <path
-            d="M27 36 C24 49 23 64 28 73 C31 75 35 72 36 66 L68 66 C69 72 73 75 76 73 C81 64 80 49 77 36 C75 21 65 14 52 14 C39 14 29 21 27 36 Z"
-            fill="#4A2545"
-            stroke="#500724"
-            strokeWidth="2.3"
-          />
-          <path
-            d="M52 17 L42 11 L44 20 Z M52 17 L62 11 L60 20 Z"
-            fill="#EC4899"
-            stroke="#500724"
-            strokeWidth="1.8"
-          />
-          <path
-            d="M36 58 L68 58 L73 84 L31 84 Z"
-            fill="#F472B6"
-            stroke="#500724"
-            strokeWidth="2.3"
-          />
-          <path
-            d="M32 37 C32 25 40 20 52 20 C64 20 72 25 72 37 C72 48 64 56 52 56 C40 56 32 48 32 37 Z"
-            fill="#FFE4D6"
-            stroke="#500724"
-            strokeWidth="2.3"
-          />
-          <path
-            d="M32 36 C32 23 41 18 52 18 C63 18 72 23 72 36 C69 30 65 27 61 32 C58 26 54 26 52 33 C50 26 46 26 43 32 C39 27 35 30 32 36 Z"
-            fill="#4A2545"
-            stroke="#500724"
-            strokeWidth="2.1"
-          />
-          <path
-            d="M38 41 Q42.5 35.5 47 41 M57 41 Q61.5 35.5 66 41"
-            stroke="#500724"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
+          <path d="M27 36 C24 49 23 64 28 73 C31 75 35 72 36 66 L68 66 C69 72 73 75 76 73 C81 64 80 49 77 36 C75 21 65 14 52 14 C39 14 29 21 27 36 Z" fill="#4A2545" stroke="#500724" strokeWidth="2.3" />
+          <path d="M52 17 L42 11 L44 20 Z M52 17 L62 11 L60 20 Z" fill="#EC4899" stroke="#500724" strokeWidth="1.8" />
+          <path d="M36 58 L68 58 L73 84 L31 84 Z" fill="#F472B6" stroke="#500724" strokeWidth="2.3" />
+          <path d="M32 37 C32 25 40 20 52 20 C64 20 72 25 72 37 C72 48 64 56 52 56 C40 56 32 48 32 37 Z" fill="#FFE4D6" stroke="#500724" strokeWidth="2.3" />
+          <path d="M32 36 C32 23 41 18 52 18 C63 18 72 23 72 36 C69 30 65 27 61 32 C58 26 54 26 52 33 C50 26 46 26 43 32 C39 27 35 30 32 36 Z" fill="#4A2545" stroke="#500724" strokeWidth="2.1" />
+          <path d="M38 41 Q42.5 35.5 47 41 M57 41 Q61.5 35.5 66 41" stroke="#500724" strokeWidth="2.5" strokeLinecap="round" />
           <ellipse cx="37" cy="46" rx="4.5" ry="2.5" fill="#F43F5E" opacity="0.65" />
           <ellipse cx="67" cy="46" rx="4.5" ry="2.5" fill="#F43F5E" opacity="0.65" />
           <path d="M48 46.5 Q52 52 56 46.5 Z" fill="#EC4899" stroke="#500724" strokeWidth="1.8" />
-          <path
-            d="M52 84 C52 84 36 73 36 63.5 C36 58 40.5 54.5 45.8 54.5 C49 54.5 51 56.2 52 58.2 C53 56.2 55 54.5 58.2 54.5 C63.5 54.5 68 58 68 63.5 C68 73 52 84 52 84 Z"
-            fill="#EC4899"
-            stroke="#500724"
-            strokeWidth="2.3"
-          />
+          <path d="M52 84 C52 84 36 73 36 63.5 C36 58 40.5 54.5 45.8 54.5 C49 54.5 51 56.2 52 58.2 C53 56.2 55 54.5 58.2 54.5 C63.5 54.5 68 58 68 63.5 C68 73 52 84 52 84 Z" fill="#EC4899" stroke="#500724" strokeWidth="2.3" />
           <circle cx="38" cy="66" r="4" fill="#FFE4D6" stroke="#500724" strokeWidth="2" />
           <circle cx="66" cy="66" r="4" fill="#FFE4D6" stroke="#500724" strokeWidth="2" />
         </svg>
@@ -436,32 +589,12 @@ function CapsuleMascot({ theme, mood = 'normal' }: { theme: ThemeMode; mood?: 'n
     }
     return (
       <svg viewBox="0 0 104 100" className="w-full h-full" fill="none">
-        <path
-          d="M27 36 C24 49 23 64 28 73 C31 75 35 72 36 66 L68 66 C69 72 73 75 76 73 C81 64 80 49 77 36 C75 21 65 14 52 14 C39 14 29 21 27 36 Z"
-          fill="#4A2545"
-          stroke="#500724"
-          strokeWidth="2.3"
-        />
-        <path
-          d="M52 17 L42 11 L44 20 Z M52 17 L62 11 L60 20 Z"
-          fill="#EC4899"
-          stroke="#500724"
-          strokeWidth="1.8"
-        />
+        <path d="M27 36 C24 49 23 64 28 73 C31 75 35 72 36 66 L68 66 C69 72 73 75 76 73 C81 64 80 49 77 36 C75 21 65 14 52 14 C39 14 29 21 27 36 Z" fill="#4A2545" stroke="#500724" strokeWidth="2.3" />
+        <path d="M52 17 L42 11 L44 20 Z M52 17 L62 11 L60 20 Z" fill="#EC4899" stroke="#500724" strokeWidth="1.8" />
         <path d="M36 58 L68 58 L73 83 L31 83 Z" fill="#F472B6" stroke="#500724" strokeWidth="2.3" />
         <path d="M43 58 L52 65 L61 58" fill="#FDF2F8" stroke="#500724" strokeWidth="1.8" />
-        <path
-          d="M32 37 C32 25 40 20 52 20 C64 20 72 25 72 37 C72 48 64 56 52 56 C40 56 32 48 32 37 Z"
-          fill="#FFE4D6"
-          stroke="#500724"
-          strokeWidth="2.3"
-        />
-        <path
-          d="M32 36 C32 23 41 18 52 18 C63 18 72 23 72 36 C69 30 65 27 61 32 C58 26 54 26 52 33 C50 26 46 26 43 32 C39 27 35 30 32 36 Z"
-          fill="#4A2545"
-          stroke="#500724"
-          strokeWidth="2.1"
-        />
+        <path d="M32 37 C32 25 40 20 52 20 C64 20 72 25 72 37 C72 48 64 56 52 56 C40 56 32 48 32 37 Z" fill="#FFE4D6" stroke="#500724" strokeWidth="2.3" />
+        <path d="M32 36 C32 23 41 18 52 18 C63 18 72 23 72 36 C69 30 65 27 61 32 C58 26 54 26 52 33 C50 26 46 26 43 32 C39 27 35 30 32 36 Z" fill="#4A2545" stroke="#500724" strokeWidth="2.1" />
         <circle cx="42.5" cy="41" r="3.4" fill="#500724" />
         <circle cx="43.6" cy="39.8" r="1.2" fill="#FFF" />
         <circle cx="61.5" cy="41" r="3.4" fill="#500724" />
@@ -469,20 +602,9 @@ function CapsuleMascot({ theme, mood = 'normal' }: { theme: ThemeMode; mood?: 'n
         <ellipse cx="37" cy="46" rx="4.2" ry="2.4" fill="#F43F5E" opacity="0.6" />
         <ellipse cx="67" cy="46" rx="4.2" ry="2.4" fill="#F43F5E" opacity="0.6" />
         <path d="M48 47 Q52 52 56 47" stroke="#500724" strokeWidth="2.3" strokeLinecap="round" />
-        <line
-          x1="78"
-          y1="62"
-          x2="78"
-          y2="79"
-          stroke="#500724"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
+        <line x1="78" y1="62" x2="78" y2="79" stroke="#500724" strokeWidth="3" strokeLinecap="round" />
         <circle cx="78" cy="55" r="7.5" fill="#FDF2F8" stroke="#EC4899" strokeWidth="2.2" />
-        <path
-          d="M78 58.5 C78 58.5 73.5 55.3 73.5 52.8 C73.5 51.2 74.8 50.3 76.2 50.3 C77.1 50.3 77.7 50.8 78 51.4 C78.3 50.8 78.9 50.3 79.8 50.3 C81.2 50.3 82.5 51.2 82.5 52.8 C82.5 55.3 78 58.5 78 58.5 Z"
-          fill="#EC4899"
-        />
+        <path d="M78 58.5 C78 58.5 73.5 55.3 73.5 52.8 C73.5 51.2 74.8 50.3 76.2 50.3 C77.1 50.3 77.7 50.8 78 51.4 C78.3 50.8 78.9 50.3 79.8 50.3 C81.2 50.3 82.5 51.2 82.5 52.8 C82.5 55.3 78 58.5 78 58.5 Z" fill="#EC4899" />
       </svg>
     );
   }
@@ -492,69 +614,24 @@ function CapsuleMascot({ theme, mood = 'normal' }: { theme: ThemeMode; mood?: 'n
       <svg viewBox="0 0 104 102" className="w-full h-full" fill="none">
         <circle cx="52" cy="54" r="42" fill="#FFE4E6" opacity="0.7" />
         <circle cx="52" cy="54" r="33" fill="#FEF08A" opacity="0.6" />
-        <path
-          d="M24 73 Q12 69 15 61 Q20 63 27 65"
-          fill="#FFD93D"
-          stroke="#3E2723"
-          strokeWidth="2.4"
-        />
-        <path
-          d="M46 22 L52 13 L58 22 M34 26 L37 18 L43 23"
-          fill="#F59E0B"
-          stroke="#3E2723"
-          strokeWidth="2.2"
-        />
-        <path
-          d="M30 43 C30 27 40 21 52 21 C64 21 74 27 74 43 C74 50 71 54 75 62 C79 71 75 86 52 86 C29 86 25 71 29 62 C33 54 30 50 30 43 Z"
-          fill="#FFD93D"
-          stroke="#3E2723"
-          strokeWidth="2.5"
-        />
-        <path
-          d="M36 42 Q41.5 35.5 47 42 M57 42 Q62.5 35.5 68 42"
-          stroke="#3E2723"
-          strokeWidth="2.8"
-          strokeLinecap="round"
-        />
+        <path d="M24 73 Q12 69 15 61 Q20 63 27 65" fill="#FFD93D" stroke="#3E2723" strokeWidth="2.4" />
+        <path d="M46 22 L52 13 L58 22 M34 26 L37 18 L43 23" fill="#F59E0B" stroke="#3E2723" strokeWidth="2.2" />
+        <path d="M30 43 C30 27 40 21 52 21 C64 21 74 27 74 43 C74 50 71 54 75 62 C79 71 75 86 52 86 C29 86 25 71 29 62 C33 54 30 50 30 43 Z" fill="#FFD93D" stroke="#3E2723" strokeWidth="2.5" />
+        <path d="M36 42 Q41.5 35.5 47 42 M57 42 Q62.5 35.5 68 42" stroke="#3E2723" strokeWidth="2.8" strokeLinecap="round" />
         <ellipse cx="35" cy="47.5" rx="5" ry="3" fill="#FB7185" opacity="0.85" />
         <ellipse cx="69" cy="47.5" rx="5" ry="3" fill="#FB7185" opacity="0.85" />
         <path d="M47 48 Q52 54.5 57 48 Z" fill="#FB7185" stroke="#3E2723" strokeWidth="2" />
-        <path
-          d="M52 81 C52 81 35 69.5 35 59.5 C35 53.5 40 50 45.5 50 C48.8 50 51 51.8 52 54 C53 51.8 55.2 50 58.5 50 C64 50 69 53.5 69 59.5 C69 69.5 52 81 52 81 Z"
-          fill="#FB7185"
-          stroke="#3E2723"
-          strokeWidth="2.3"
-        />
-        <path
-          d="M30 57 Q34 65 42 64 Q44 60 36 53 M74 57 Q70 65 62 64 Q60 60 68 53"
-          fill="#FFD93D"
-          stroke="#3E2723"
-          strokeWidth="2.3"
-        />
+        <path d="M52 81 C52 81 35 69.5 35 59.5 C35 53.5 40 50 45.5 50 C48.8 50 51 51.8 52 54 C53 51.8 55.2 50 58.5 50 C64 50 69 53.5 69 59.5 C69 69.5 52 81 52 81 Z" fill="#FB7185" stroke="#3E2723" strokeWidth="2.3" />
+        <path d="M30 57 Q34 65 42 64 Q44 60 36 53 M74 57 Q70 65 62 64 Q60 60 68 53" fill="#FFD93D" stroke="#3E2723" strokeWidth="2.3" />
       </svg>
     );
   }
 
   return (
     <svg viewBox="0 0 104 100" className="w-full h-full" fill="none">
-      <path
-        d="M24 72 Q12 68 15 60 Q20 62 27 64"
-        fill="#FFD93D"
-        stroke="#3E2723"
-        strokeWidth="2.4"
-      />
-      <path
-        d="M46 23 L52 14 L58 23 M34 27 L37 19 L43 24"
-        fill="#F59E0B"
-        stroke="#3E2723"
-        strokeWidth="2.2"
-      />
-      <path
-        d="M30 44 C30 28 40 22 52 22 C64 22 74 28 74 44 C74 51 71 55 75 63 C79 72 75 86 52 86 C29 86 25 72 29 63 C33 55 30 51 30 44 Z"
-        fill="#FFD93D"
-        stroke="#3E2723"
-        strokeWidth="2.5"
-      />
+      <path d="M24 72 Q12 68 15 60 Q20 62 27 64" fill="#FFD93D" stroke="#3E2723" strokeWidth="2.4" />
+      <path d="M46 23 L52 14 L58 23 M34 27 L37 19 L43 24" fill="#F59E0B" stroke="#3E2723" strokeWidth="2.2" />
+      <path d="M30 44 C30 28 40 22 52 22 C64 22 74 28 74 44 C74 51 71 55 75 63 C79 72 75 86 52 86 C29 86 25 72 29 63 C33 55 30 51 30 44 Z" fill="#FFD93D" stroke="#3E2723" strokeWidth="2.5" />
       <ellipse cx="52" cy="70" rx="14" ry="12" fill="#FFFBEB" />
       <circle cx="42" cy="44" r="3.8" fill="#3E2723" />
       <circle cx="43.2" cy="42.8" r="1.3" fill="#FFF" />
@@ -563,12 +640,7 @@ function CapsuleMascot({ theme, mood = 'normal' }: { theme: ThemeMode; mood?: 'n
       <ellipse cx="36" cy="49" rx="4.2" ry="2.6" fill="#FB7185" opacity="0.75" />
       <ellipse cx="68" cy="49" rx="4.2" ry="2.6" fill="#FB7185" opacity="0.75" />
       <path d="M47 50 Q52 56 57 50" stroke="#3E2723" strokeWidth="2.4" strokeLinecap="round" />
-      <path
-        d="M80 38 L84 34 M83 43 L88 42"
-        stroke="#D97706"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
+      <path d="M80 38 L84 34 M83 43 L88 42" stroke="#D97706" strokeWidth="2.2" strokeLinecap="round" />
     </svg>
   );
 }
@@ -577,7 +649,6 @@ function CapsuleMascot({ theme, mood = 'normal' }: { theme: ThemeMode; mood?: 'n
    4. MAIN COMPONENT
    ============================================================================ */
 export default function KapsulProductionFlowApp() {
-  // Route, Theme & Database State
   const [route, setRoute] = useState<AppRoute>('/');
   const [colorScheme, setColorScheme] = useState<ColorScheme>('light');
   const [cursorPos, setCursorPos] = useState<{ x: number; y: number; active: boolean }>({
@@ -592,13 +663,10 @@ export default function KapsulProductionFlowApp() {
   const [ordersDB, setOrdersDB] = useState<CapsuleOrder[]>(INITIAL_ORDERS);
   const [toasts, setToasts] = useState<{ id: number; text: string }[]>([]);
   const [hearts, setHearts] = useState<{ id: number; x: number; y: number; emoji: string }[]>([]);
-  const [landingMomentTab, setLandingMomentTab] = useState<'envelope' | 'treat' | 'midnight'>(
-    'envelope',
-  );
+  const [landingMomentTab, setLandingMomentTab] = useState<'envelope' | 'treat' | 'midnight'>('envelope');
 
   const isDark = colorScheme === 'dark';
 
-  // Detect OS preference on mount
   useEffect(() => {
     if (
       typeof window !== 'undefined' &&
@@ -609,7 +677,55 @@ export default function KapsulProductionFlowApp() {
     }
   }, []);
 
-  // Spawn subtle golden/rose glitter particles on interactive hover
+  const showToast = (text: string) => {
+    const id = Date.now() + Math.random();
+    setToasts((prev) => [...prev.slice(-3), { id, text }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 2800);
+  };
+
+  const spawnHearts = (e: React.MouseEvent<HTMLElement>, theme: ThemeMode, count = 10) => {
+    const palette = theme === 'sahabat' ? ['💖', '✨', '🌸', '💜'] : ['❤️', '💛', '✨', '🥰'];
+    const baseX = e.clientX || (typeof window !== 'undefined' ? window.innerWidth / 2 : 200);
+    const baseY = e.clientY || (typeof window !== 'undefined' ? window.innerHeight / 2 : 200);
+    const created = Array.from({ length: count }).map((_, idx) => ({
+      id: Date.now() + idx + Math.random(),
+      x: baseX + (Math.random() - 0.5) * 140,
+      y: baseY + (Math.random() - 0.5) * 40,
+      emoji: palette[idx % palette.length],
+    }));
+    setHearts((prev) => [...prev.slice(-24), ...created]);
+    setTimeout(() => {
+      const ids = new Set(created.map((h) => h.id));
+      setHearts((prev) => prev.filter((h) => !ids.has(h.id)));
+    }, 1250);
+  };
+
+  const copyTextSafe = (text: string, message: string) => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(
+        () => showToast(message),
+        () => showToast(message)
+      );
+    } else {
+      showToast(message);
+    }
+  };
+
+  const navigateTo = (target: AppRoute) => {
+    setRoute(target);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const goToOrderWithTheme = (theme: ThemeMode) => {
+    setFormTheme(theme);
+    setLastSubmittedOrder(null);
+    navigateTo('/orders');
+  };
+
   const triggerHoverGlitter = (e: React.MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const palette = ['#FBBF24', '#F472B6', '#FDE68A', '#FB7185'];
@@ -637,13 +753,8 @@ export default function KapsulProductionFlowApp() {
   const [formSong, setFormSong] = useState('Nadhif Basalamah — Bergema Sampai Selamanya');
   const [formPayer, setFormPayer] = useState('');
   const [activeCardTab, setActiveCardTab] = useState<CardKey>('kangen');
-  const [draftCards, setDraftCards] = useState<Record<CardKey, CardItem>>(() =>
-    cloneDefaultCards(),
-  );
-  const [draftReceipt, setDraftReceipt] = useState<{ url: string; name: string }>({
-    url: '',
-    name: '',
-  });
+  const [draftCards, setDraftCards] = useState<Record<CardKey, CardItem>>(() => cloneDefaultCards());
+  const [draftReceipt, setDraftReceipt] = useState<{ url: string; name: string }>({ url: '', name: '' });
   const [lastSubmittedOrder, setLastSubmittedOrder] = useState<CapsuleOrder | null>(null);
 
   // Private Admin State (/admin)
@@ -668,7 +779,18 @@ export default function KapsulProductionFlowApp() {
   const [capsuleQuoteIdx, setCapsuleQuoteIdx] = useState(0);
   const [heroWiggle, setHeroWiggle] = useState(false);
 
-  // 3D Envelope Sequence & Modals
+  // Anniversary Time-Lock & 3D Photo Polaroid Flip State
+  const [nowTick, setNowTick] = useState<number>(() => Date.now());
+  const [simulatedUnlockedSlugs, setSimulatedUnlockedSlugs] = useState<Record<string, boolean>>({});
+  const [polaroidFlipped, setPolaroidFlipped] = useState<boolean>(false);
+  const [downloadingPolaroid, setDownloadingPolaroid] = useState<boolean>(false);
+  const [datePickerOpen, setDatePickerOpen] = useState<boolean>(false);
+  const [pickerViewDate, setPickerViewDate] = useState<{ year: number; month: number }>(() => {
+    const d = new Date();
+    return { year: d.getFullYear(), month: d.getMonth() };
+  });
+
+  // 3D Envelope Sequence, Card Modal & Worry Shredder State
   const [envelopeSeq, setEnvelopeSeq] = useState<{
     cardKey: CardKey;
     stage: 'closed' | 'opening' | 'zooming';
@@ -681,71 +803,149 @@ export default function KapsulProductionFlowApp() {
     theme: ThemeMode;
   } | null>(null);
 
-  /* ============================================================================
-     HELPERS
-     ============================================================================ */
-  const navigateTo = (nextRoute: AppRoute) => {
-    setRoute(nextRoute);
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
+  useEffect(() => {
+    const timer = setInterval(() => setNowTick(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
 
-  const goToOrderWithTheme = (theme: ThemeMode) => {
-    setFormTheme(theme);
-    setLastSubmittedOrder(null);
-    navigateTo('/orders');
-  };
-
-  const showToast = (text: string) => {
-    const id = Date.now() + Math.random();
-    setToasts((prev) => [...prev, { id, text }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 2800);
-  };
-
-  const spawnHearts = (e: React.MouseEvent | undefined, theme: ThemeMode, count = 10) => {
-    const pool =
-      theme === 'sahabat' ? ['💖', '🫰', '🎤', '✨', '🌸'] : ['💛', '💖', '🦖', '✨', '🥰'];
-    const baseX = e?.clientX ?? (typeof window !== 'undefined' ? window.innerWidth / 2 : 200);
-    const baseY = e?.clientY ?? (typeof window !== 'undefined' ? window.innerHeight / 2 : 200);
-    const created = Array.from({ length: count }).map((_, i) => ({
-      id: Date.now() + i + Math.random(),
-      x: baseX + (Math.random() - 0.5) * 140,
-      y: baseY + (Math.random() - 0.5) * 30,
-      emoji: pool[i % pool.length],
-    }));
-    setHearts((prev) => [...prev, ...created]);
-    setTimeout(() => {
-      const ids = new Set(created.map((c) => c.id));
-      setHearts((prev) => prev.filter((h) => !ids.has(h.id)));
-    }, 1250);
-  };
-
-  const copyTextSafe = (text: string, label: string) => {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(text).then(
-        () => showToast(label),
-        () => showToast('Gagal menyalin'),
-      );
-      return;
-    }
-    showToast(label);
-  };
-
-  /* ============================================================================
-     ORDER FORM HANDLERS (/orders)
-     ============================================================================ */
   const handleReceiptUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (ev) => {
-      setDraftReceipt({ url: String(ev.target?.result || ''), name: file.name });
-      showToast('Screenshot bukti transfer berhasil dimuat');
+      setDraftReceipt({
+        url: String(ev.target?.result || ''),
+        name: file.name,
+      });
+      showToast('Screenshot bukti transfer siap dikirim');
     };
     reader.readAsDataURL(file);
+  };
+
+  const handlePolaroidPhotoUpload = (slotIndex: number, e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const dataUrl = String(ev.target?.result || '');
+      setDraftCards((prev) => {
+        const currentPhotos = [...(prev.special.polaroidPhotos || ['', '', ''])];
+        while (currentPhotos.length < 3) currentPhotos.push('');
+        currentPhotos[slotIndex] = dataUrl;
+        return {
+          ...prev,
+          special: {
+            ...prev.special,
+            polaroidPhotos: currentPhotos,
+          },
+        };
+      });
+      showToast(`Foto Polaroid #${slotIndex + 1} berhasil dimuat`);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleDownloadPrintablePolaroid = async (
+    order: CapsuleOrder,
+    photos: string[],
+    caption: string,
+    templateKey: PolaroidTemplateKey
+  ) => {
+    if (downloadingPolaroid) return;
+    setDownloadingPolaroid(true);
+    try {
+      const tpl = POLAROID_TEMPLATES[templateKey] || POLAROID_TEMPLATES['rose-love'];
+      const stripW = 720;
+      const padX = 48;
+      const padTop = 56;
+      const photoW = stripW - padX * 2;
+      const photoH = 380;
+      const gapY = 28;
+      const footerH = 190;
+      const stripH = padTop + photoH * 3 + gapY * 2 + footerH;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = stripW;
+      canvas.height = stripH;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas unavailable');
+
+      const grad = ctx.createLinearGradient(0, 0, 0, stripH);
+      grad.addColorStop(0, tpl.canvasBg1);
+      grad.addColorStop(1, tpl.canvasBg2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, stripW, stripH);
+
+      ctx.strokeStyle = tpl.canvasBorder;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(18, 18, stripW - 36, stripH - 36);
+
+      ctx.fillStyle = tpl.canvasInk;
+      ctx.font = '600 18px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        `KAPSUL.ID • ${order.senderName.toUpperCase()} & ${order.recipientName.toUpperCase()}`,
+        stripW / 2,
+        38
+      );
+
+      const loadImg = (src: string) =>
+        new Promise<HTMLImageElement>((resolve, reject) => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = src;
+        });
+
+      for (let i = 0; i < 3; i++) {
+        const y = padTop + i * (photoH + gapY);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(padX - 6, y - 6, photoW + 12, photoH + 12);
+
+        const img = await loadImg(photos[i]);
+        const scale = Math.max(photoW / img.width, photoH / img.height);
+        const drawW = img.width * scale;
+        const drawH = img.height * scale;
+        const offsetX = padX + (photoW - drawW) / 2;
+        const offsetY = y + (photoH - drawH) / 2;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padX, y, photoW, photoH);
+        ctx.clip();
+        ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+        ctx.restore();
+      }
+
+      const footerCenterY = padTop + photoH * 3 + gapY * 2 + 78;
+      ctx.fillStyle = tpl.canvasInk;
+      ctx.font = 'bold 30px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(caption, stripW / 2, footerCenterY);
+
+      ctx.font = '600 18px sans-serif';
+      ctx.globalAlpha = 0.72;
+      ctx.fillText(
+        `Special Anniversary Photobooth Strip • kapsul.id/${order.slug}`,
+        stripW / 2,
+        footerCenterY + 42
+      );
+      ctx.globalAlpha = 1;
+
+      const dataUrl = canvas.toDataURL('image/png');
+      const link = document.createElement('a');
+      link.download = `polaroid-strip-${order.slug}.png`;
+      link.href = dataUrl;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      showToast('Strip Polaroid 3 Grid berhasil didownload (Siap Cetak)!');
+    } catch {
+      showToast('Gagal merender file cetak Polaroid');
+    } finally {
+      setDownloadingPolaroid(false);
+    }
   };
 
   const handleAutoFillDemo = () => {
@@ -761,6 +961,19 @@ export default function KapsulProductionFlowApp() {
     nextCards.kangen.title = 'Buka saat Dinda kangen jajan bareng';
     nextCards.kangen.body =
       'Hai Dinda, kangen banget ngopi sore dan cerita panjang lebar bareng kamu pulang kerja!';
+    nextCards.special = {
+      ...nextCards.special,
+      unlockAt: DEFAULT_FUTURE_LOCK_ISO,
+      polaroidTemplate: 'rose-love',
+      polaroidPhotos: [
+        createPolaroidMemorySVG('sahabat', 'First Coffee Date', 0),
+        createPolaroidMemorySVG('sahabat', 'Karaoke Malam Minggu', 1),
+        createPolaroidMemorySVG('sahabat', 'Bestie Forever', 2),
+      ],
+      polaroidCaption: 'Tasya & Dinda • Photobooth Strip',
+      polaroidBackNote:
+        'Terima kasih sudah jadi rumah cerita paling nyaman. Selamat hari spesial kita ya!',
+    };
     setDraftCards(nextCards);
 
     setDraftReceipt({
@@ -776,10 +989,7 @@ export default function KapsulProductionFlowApp() {
       showToast('Mohon upload bukti transfer terlebih dahulu');
       return;
     }
-    const cleanSlug = formSlug
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9-]/g, '-');
+    const cleanSlug = formSlug.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-');
     const newOrder: CapsuleOrder = {
       id: `ORD-${String(ordersDB.length + 1).padStart(3, '0')}`,
       slug: cleanSlug || `kapsul-${Date.now()}`,
@@ -883,7 +1093,7 @@ export default function KapsulProductionFlowApp() {
 
   const handleVerifyPayment = (id: string) => {
     setOrdersDB((prev) =>
-      prev.map((o) => (o.id === id ? { ...o, payment: { ...o.payment, verified: true } } : o)),
+      prev.map((o) => (o.id === id ? { ...o, payment: { ...o.payment, verified: true } } : o))
     );
     showToast(`Mutasi ${id} terverifikasi`);
   };
@@ -893,7 +1103,9 @@ export default function KapsulProductionFlowApp() {
       showToast('Verifikasi bukti pembayaran terlebih dahulu');
       return;
     }
-    setOrdersDB((prev) => prev.map((o) => (o.id === order.id ? { ...o, status: 'published' } : o)));
+    setOrdersDB((prev) =>
+      prev.map((o) => (o.id === order.id ? { ...o, status: 'published' } : o))
+    );
     showToast(`Tautan kapsul.id/${order.slug} aktif & siap dibuka!`);
   };
 
@@ -935,6 +1147,7 @@ export default function KapsulProductionFlowApp() {
   };
 
   const handleStartEnvelope = (cardKey: CardKey) => {
+    setPolaroidFlipped(false);
     setEnvelopeSeq({ cardKey, stage: 'closed' });
   };
 
@@ -949,9 +1162,29 @@ export default function KapsulProductionFlowApp() {
 
     setTimeout(() => {
       setEnvelopeSeq(null);
+      setPolaroidFlipped(false);
       setActiveModalCardKey(key);
       setCapsuleOpenedIds((prev) => (prev.includes(key) ? prev : [...prev, key]));
     }, 1520);
+  };
+
+  const isSpecialCardTimeLocked = (order: CapsuleOrder): boolean => {
+    if (simulatedUnlockedSlugs[order.slug]) return false;
+    const specialCard = order.cards?.special;
+    if (!specialCard?.unlockAt) return false;
+    const targetMs = new Date(specialCard.unlockAt).getTime();
+    if (Number.isNaN(targetMs)) return false;
+    return targetMs > nowTick;
+  };
+
+  const getCountdownBreakdown = (unlockAt?: string) => {
+    if (!unlockAt) return { days: 0, hours: 0, minutes: 0, seconds: 0 };
+    const diff = Math.max(0, new Date(unlockAt).getTime() - nowTick);
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const minutes = Math.floor((diff / (1000 * 60)) % 60);
+    const seconds = Math.floor((diff / 1000) % 60);
+    return { days, hours, minutes, seconds };
   };
 
   const handleDestroyWorry = (senderName: string, theme: ThemeMode) => {
@@ -1208,6 +1441,29 @@ export default function KapsulProductionFlowApp() {
           transform-style: preserve-3d;
           animation: card3dFlipIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
+
+        .polaroid-3d-scene {
+          perspective: 1100px;
+        }
+        .polaroid-3d-inner {
+          position: relative;
+          width: 100%;
+          height: 100%;
+          transform-style: preserve-3d;
+          transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .polaroid-3d-inner.is-flipped {
+          transform: rotateY(180deg);
+        }
+        .polaroid-face {
+          position: absolute;
+          inset: 0;
+          backface-visibility: hidden;
+          -webkit-backface-visibility: hidden;
+        }
+        .polaroid-back {
+          transform: rotateY(180deg);
+        }
       `}</style>
 
       {/* ==================== CURSOR-FOLLOWING GLOWING HEART ==================== */}
@@ -1274,33 +1530,27 @@ export default function KapsulProductionFlowApp() {
       {/* ==================== PUBLIC NAVBAR (WITH LIGHT / DARK TOGGLE) ==================== */}
       <header
         className={`sticky top-0 z-40 backdrop-blur-md border-b transition-colors ${
-          isDark ? 'bg-[#0C0C0E]/85 border-zinc-800/90' : 'bg-white/90 border-[#E4E4E7]'
+          isDark
+            ? 'bg-[#0C0C0E]/85 border-zinc-800/90'
+            : 'bg-white/90 border-[#E4E4E7]'
         }`}
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-          {/* Brand Logo -> Landing Page '/' */}
           <button
             type="button"
             onClick={() => navigateTo('/')}
             onMouseEnter={triggerHoverGlitter}
             className="flex items-center gap-2 cursor-pointer text-left"
           >
-            <span
-              className={`w-2.5 h-2.5 rounded-full ${isDark ? 'bg-amber-400' : 'bg-zinc-900'}`}
-            />
-            <span
-              className={`font-editorial-serif font-bold text-base tracking-tight ${isDark ? 'text-white' : 'text-zinc-900'}`}
-            >
+            <span className={`w-2.5 h-2.5 rounded-full ${isDark ? 'bg-amber-400' : 'bg-zinc-900'}`} />
+            <span className={`font-editorial-serif font-bold text-base tracking-tight ${isDark ? 'text-white' : 'text-zinc-900'}`}>
               kapsul.id
             </span>
-            <span
-              className={`hidden sm:inline-block text-xs ${isDark ? 'text-zinc-500' : 'text-zinc-400'}`}
-            >
+            <span className={`hidden sm:inline-block text-xs ${isDark ? 'text-zinc-500' : 'text-zinc-400'}`}>
               {route === '/admin' ? '• /admin (Private)' : '• Kado Digital Interaktif'}
             </span>
           </button>
 
-          {/* Public Navigation Links + Theme Toggle */}
           <nav aria-label="Navigasi Utama" className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
@@ -1311,8 +1561,8 @@ export default function KapsulProductionFlowApp() {
                     ? 'bg-zinc-800 text-white font-semibold'
                     : 'bg-zinc-100 text-zinc-900 font-semibold'
                   : isDark
-                    ? 'text-zinc-400 hover:text-white'
-                    : 'text-zinc-500 hover:text-zinc-900'
+                  ? 'text-zinc-400 hover:text-white'
+                  : 'text-zinc-500 hover:text-zinc-900'
               }`}
             >
               Beranda
@@ -1326,14 +1576,13 @@ export default function KapsulProductionFlowApp() {
                     ? 'bg-zinc-800 text-white font-semibold'
                     : 'bg-zinc-100 text-zinc-900 font-semibold'
                   : isDark
-                    ? 'text-zinc-400 hover:text-white'
-                    : 'text-zinc-500 hover:text-zinc-900'
+                  ? 'text-zinc-400 hover:text-white'
+                  : 'text-zinc-500 hover:text-zinc-900'
               }`}
             >
               Demo Kapsul
             </button>
 
-            {/* Light / Dark Mode Switcher */}
             <button
               type="button"
               onClick={() => setColorScheme(isDark ? 'light' : 'dark')}
@@ -1405,7 +1654,6 @@ export default function KapsulProductionFlowApp() {
               aria-hidden="true"
               className="pointer-events-none select-none absolute inset-0 overflow-hidden z-0"
             >
-              {/* Frosted Glass Pill Left-Top */}
               <div
                 className={`hidden sm:flex items-center justify-center w-20 h-20 rounded-3xl backdrop-blur-md border shadow-xs absolute top-24 left-[7%] -rotate-12 ${
                   isDark
@@ -1415,14 +1663,11 @@ export default function KapsulProductionFlowApp() {
               >
                 <Heart
                   className={`w-9 h-9 animate-bg-heartbeat ${
-                    isDark
-                      ? 'text-rose-400/55 fill-rose-400/35'
-                      : 'text-rose-400/75 fill-rose-300/60'
+                    isDark ? 'text-rose-400/55 fill-rose-400/35' : 'text-rose-400/75 fill-rose-300/60'
                   }`}
                 />
               </div>
 
-              {/* Frosted Glass Circle Right-Top */}
               <div
                 className={`hidden sm:flex items-center justify-center w-16 h-16 rounded-full backdrop-blur-md border shadow-xs absolute top-44 right-[9%] rotate-12 ${
                   isDark
@@ -1432,28 +1677,22 @@ export default function KapsulProductionFlowApp() {
               >
                 <Heart
                   className={`w-7 h-7 animate-bg-heartbeat-slow ${
-                    isDark
-                      ? 'text-pink-400/55 fill-pink-400/35'
-                      : 'text-pink-400/75 fill-pink-300/60'
+                    isDark ? 'text-pink-400/55 fill-pink-400/35' : 'text-pink-400/75 fill-pink-300/60'
                   }`}
                 />
               </div>
 
-              {/* Large Soft Beating Heart Aura Behind Hero */}
               <div className="absolute top-36 left-1/2 -translate-x-1/2 opacity-40">
                 <Heart
                   className={`w-72 h-72 sm:w-96 sm:h-96 animate-bg-heartbeat-slow ${
-                    isDark
-                      ? 'text-rose-500/10 fill-rose-500/5'
-                      : 'text-rose-200/55 fill-rose-100/40'
+                    isDark ? 'text-rose-500/10 fill-rose-500/5' : 'text-rose-200/55 fill-rose-100/40'
                   }`}
                 />
               </div>
             </div>
 
-            {/* 1. HERO: INTIMATE, VISUAL & BREATHING (LOVE ANIMATION 1: CUPID ARROW SHOOTING HEART) */}
+            {/* 1. HERO: INTIMATE, VISUAL & BREATHING */}
             <section className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 pt-14 pb-16 sm:pt-20 sm:pb-24 text-center">
-              {/* Section 1 Love Animation: Cupid Arrow Shooting Heart */}
               <div
                 aria-hidden="true"
                 className={`pointer-events-none select-none hidden sm:flex items-center justify-center w-24 h-24 rounded-3xl backdrop-blur-md border absolute top-14 right-4 md:right-8 ${
@@ -1463,7 +1702,6 @@ export default function KapsulProductionFlowApp() {
                 }`}
               >
                 <svg viewBox="0 0 80 80" className="w-16 h-16 overflow-visible" fill="none">
-                  {/* Target Heart */}
                   <g className="animate-pierced-heart" style={{ transformOrigin: '42px 38px' }}>
                     <path
                       d="M42 54 C42 54 24 42.5 24 31.5 C24 25.5 28.8 21.5 34.5 21.5 C38 21.5 40.8 23.4 42 25.8 C43.2 23.4 46 21.5 49.5 21.5 C55.2 21.5 60 25.5 60 31.5 C60 42.5 42 54 42 54 Z"
@@ -1471,7 +1709,6 @@ export default function KapsulProductionFlowApp() {
                       fillOpacity="0.82"
                     />
                   </g>
-                  {/* Shooting Cupid Arrow */}
                   <g className="animate-cupid-arrow">
                     <line
                       x1="14"
@@ -1482,7 +1719,6 @@ export default function KapsulProductionFlowApp() {
                       strokeWidth="2.6"
                       strokeLinecap="round"
                     />
-                    {/* Arrowhead */}
                     <path
                       d="M57 15 L66 14 L65 23"
                       stroke={isDark ? '#FDE68A' : '#E11D48'}
@@ -1490,7 +1726,6 @@ export default function KapsulProductionFlowApp() {
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
-                    {/* Feather Fletching */}
                     <path
                       d="M14 66 L12 59 M14 66 L21 68 M19 61 L17 54 M19 61 L26 63"
                       stroke={isDark ? '#FBBF24' : '#FB7185'}
@@ -1531,11 +1766,9 @@ export default function KapsulProductionFlowApp() {
                   isDark ? 'text-zinc-400' : 'text-[#71717A]'
                 }`}
               >
-                Enam amplop digital yang hanya bisa dibuka dengan PIN kalian berdua—saat ia rindu,
-                lelah, atau terjaga tengah malam.
+                Enam amplop digital yang hanya bisa dibuka dengan PIN kalian berdua—saat ia rindu, lelah, atau terjaga tengah malam.
               </p>
 
-              {/* Minimal Action Pair */}
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-9">
                 <button
                   type="button"
@@ -1548,7 +1781,7 @@ export default function KapsulProductionFlowApp() {
                   }`}
                 >
                   <Heart className="w-4 h-4 fill-current" />
-                  <span>Buat Kapsul Cinta — Rp 49.000</span>
+                  <span>Buat Kapsul Cinta</span>
                 </button>
                 <button
                   type="button"
@@ -1564,23 +1797,29 @@ export default function KapsulProductionFlowApp() {
                 </button>
               </div>
 
-              {/* Interactive Tactile Artifact Showcase */}
-              <div className="mt-14 sm:mt-16 max-w-xl mx-auto relative">
-                <div
-                  className={`hidden sm:flex items-center gap-1.5 absolute -top-3.5 -left-4 z-20 px-3 py-1 rounded-full border text-[11px] font-semibold shadow-xs -rotate-3 ${
-                    isDark
-                      ? 'bg-rose-950/90 border-rose-800/80 text-rose-200'
-                      : 'bg-rose-50 border-rose-200 text-rose-800'
+              <div
+                className={`mt-3.5 inline-flex flex-wrap items-center justify-center gap-1.5 text-xs ${
+                  isDark ? 'text-zinc-400' : 'text-zinc-500'
+                }`}
+              >
+                <span>Sekali bayar</span>
+                <span className="line-through opacity-70">Rp 200.000</span>
+                <span
+                  className={`font-bold ${
+                    isDark ? 'text-rose-300' : 'text-rose-600'
                   }`}
                 >
-                  <Mail className="w-3 h-3" />
-                  <span>Lagi Kangen</span>
-                </div>
+                  Rp 49.000
+                </span>
+                <span>• Tautan aktif selamanya</span>
+              </div>
+
+              <div className="mt-12 sm:mt-14 max-w-xl mx-auto relative">
                 <div
-                  className={`hidden sm:flex items-center gap-1.5 absolute -bottom-3.5 -right-4 z-20 px-3 py-1 rounded-full border text-[11px] font-semibold shadow-xs rotate-3 ${
+                  className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono shadow-xs absolute -top-3.5 right-6 z-10 ${
                     isDark
-                      ? 'bg-indigo-950/90 border-indigo-800/80 text-indigo-200'
-                      : 'bg-indigo-50 border-indigo-200 text-indigo-900'
+                      ? 'bg-indigo-950 border border-indigo-400/50 text-indigo-200'
+                      : 'bg-[#1E1B4B] text-indigo-100'
                   }`}
                 >
                   <Moon className="w-3 h-3" />
@@ -1612,16 +1851,12 @@ export default function KapsulProductionFlowApp() {
                       </div>
                       <div className="space-y-1.5">
                         <p className="font-sans-clean font-semibold text-base sm:text-lg text-[#3E2723] leading-snug">
-                          “Buka ini kalau hari ini terasa berat. Aku selalu di tim yang sama
-                          denganmu.”
+                          “Buka ini kalau hari ini terasa berat. Aku selalu di tim yang sama denganmu.”
                         </p>
-                        <p className="text-xs text-[#92400E]/90 font-medium">
-                          — Tersimpan di Amplop #02
-                        </p>
+                        <p className="text-xs text-[#92400E]/90 font-medium">— Tersimpan di Amplop #02</p>
                       </div>
                     </div>
 
-                    {/* Interactive Mini Envelope Strip */}
                     <div className="mt-7 pt-5 border-t border-amber-200/80 flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-2 text-xs text-amber-950 font-semibold">
                         <Mail className="w-3.5 h-3.5 text-amber-700" />
@@ -1646,9 +1881,8 @@ export default function KapsulProductionFlowApp() {
               </div>
             </section>
 
-            {/* 2. SEAMLESS STEP-BY-STEP CONNECTED TIMELINE (LOVE ANIMATION 2: ORBITING TWIN HEARTS) */}
+            {/* 2. SEAMLESS STEP-BY-STEP CONNECTED TIMELINE */}
             <section className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
-              {/* Section 2 Love Animation: Orbiting Twin Hearts */}
               <div
                 aria-hidden="true"
                 className={`pointer-events-none select-none hidden sm:flex items-center justify-center w-20 h-20 rounded-full backdrop-blur-md border absolute top-10 left-4 md:left-6 ${
@@ -1779,9 +2013,8 @@ export default function KapsulProductionFlowApp() {
               </div>
             </section>
 
-            {/* 3. INTERACTIVE INSIDE-CAPSULE STAGE (LOVE ANIMATION 3: FLOATING LOVE ENVELOPE) */}
+            {/* 3. INTERACTIVE INSIDE-CAPSULE STAGE */}
             <section className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
-              {/* Section 3 Love Animation: Floating Love Letter Badge */}
               <div
                 aria-hidden="true"
                 className={`pointer-events-none select-none hidden sm:flex items-center justify-center w-20 h-20 rounded-3xl backdrop-blur-md border absolute top-8 right-4 md:right-6 rotate-6 animate-float-soft ${
@@ -1839,8 +2072,8 @@ export default function KapsulProductionFlowApp() {
                             ? 'bg-amber-300 text-zinc-950 shadow-xs'
                             : 'bg-zinc-900 text-white shadow-xs'
                           : isDark
-                            ? 'bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-zinc-400'
-                            : 'bg-white/90 hover:bg-white border border-zinc-200/90 text-zinc-600'
+                          ? 'bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-zinc-400'
+                          : 'bg-white/90 hover:bg-white border border-zinc-200/90 text-zinc-600'
                       }`}
                     >
                       <TabIcon className="w-3.5 h-3.5" />
@@ -1881,8 +2114,7 @@ export default function KapsulProductionFlowApp() {
                           isDark ? 'text-zinc-400' : 'text-[#71717A]'
                         }`}
                       >
-                        Setiap amplop menunggu ketukan tangannya—tutup amplop terbuka dalam ruang
-                        3D, kertas surat meluncur keluar, dan lagumu langsung menemani.
+                        Setiap amplop menunggu ketukan tangannya—tutup amplop terbuka dalam ruang 3D, kertas surat meluncur keluar, dan lagumu langsung menemani.
                       </p>
                       <button
                         type="button"
@@ -1909,9 +2141,7 @@ export default function KapsulProductionFlowApp() {
                           <span>3D READY</span>
                         </div>
                         <div className="bg-white rounded-xl p-4 border border-rose-200/70 shadow-2xs space-y-1.5">
-                          <div className="text-xs font-bold text-zinc-900">
-                            Buka saat kamu lagi kangen
-                          </div>
+                          <div className="text-xs font-bold text-zinc-900">Buka saat kamu lagi kangen</div>
                           <p className="font-sans-clean text-xs text-zinc-600 leading-relaxed">
                             “Dengerin lagu ini sebentar ya, kamu selalu jadi rumah favoritku.”
                           </p>
@@ -1926,9 +2156,7 @@ export default function KapsulProductionFlowApp() {
                     <div className="md:col-span-6 space-y-3 text-left">
                       <span
                         className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold ${
-                          isDark
-                            ? 'bg-amber-400/15 text-amber-300'
-                            : 'bg-amber-100/80 text-amber-900'
+                          isDark ? 'bg-amber-400/15 text-amber-300' : 'bg-amber-100/80 text-amber-900'
                         }`}
                       >
                         <Ticket className="w-3 h-3" />
@@ -1946,8 +2174,7 @@ export default function KapsulProductionFlowApp() {
                           isDark ? 'text-zinc-400' : 'text-[#71717A]'
                         }`}
                       >
-                        Saat ia lagi lapar atau bad mood, ia cukup mengetik makanan yang diinginkan
-                        lalu menekan satu tombol—kupon langsung terkirim ke chat WA-mu.
+                        Saat ia lagi lapar atau bad mood, ia cukup mengetik makanan yang diinginkan lalu menekan satu tombol—kupon langsung terkirim ke chat WA-mu.
                       </p>
                     </div>
 
@@ -1998,8 +2225,7 @@ export default function KapsulProductionFlowApp() {
                           isDark ? 'text-zinc-400' : 'text-[#71717A]'
                         }`}
                       >
-                        Ruang privat jam 2 pagi untuk menumpahkan pikiran berisik. Begitu dilepas,
-                        tulisannya meledak hilang dan berubah menjadi kartu afirmasi hangat darimu.
+                        Ruang privat jam 2 pagi untuk menumpahkan pikiran berisik. Begitu dilepas, tulisannya meledak hilang dan berubah menjadi kartu afirmasi hangat darimu.
                       </p>
                     </div>
 
@@ -2026,9 +2252,8 @@ export default function KapsulProductionFlowApp() {
               </div>
             </section>
 
-            {/* 4. TWO CHARACTERS, ONE STORY (LOVE ANIMATION 4: SPARKLING BEATING HEART) */}
+            {/* 4. TWO CHARACTERS, ONE STORY */}
             <section className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-16 sm:py-24 space-y-10">
-              {/* Section 4 Love Animation: Sparkling Beating Heart */}
               <div
                 aria-hidden="true"
                 className={`pointer-events-none select-none hidden sm:flex items-center justify-center w-20 h-20 rounded-full backdrop-blur-md border absolute top-10 left-4 md:left-6 -rotate-6 ${
@@ -2054,14 +2279,19 @@ export default function KapsulProductionFlowApp() {
                 </h2>
                 <div>
                   <span
-                    className={`inline-flex items-center gap-1.5 text-xs font-medium border px-3.5 py-1 rounded-full ${
+                    className={`inline-flex flex-wrap items-center justify-center gap-1.5 text-xs font-medium border px-3.5 py-1 rounded-full ${
                       isDark
                         ? 'text-zinc-300 bg-zinc-900/90 border-zinc-800'
                         : 'text-zinc-600 bg-white/95 border-zinc-200/80 shadow-2xs'
                     }`}
                   >
                     <Sparkles className="w-3 h-3 text-rose-400" />
-                    <span>Sekali bayar Rp 49.000 • Tautan aktif selamanya</span>
+                    <span>Sekali bayar</span>
+                    <span className="line-through text-zinc-400">Rp 200.000</span>
+                    <strong className={isDark ? 'text-rose-300 font-bold' : 'text-rose-600 font-bold'}>
+                      Rp 49.000
+                    </strong>
+                    <span>• Hemat 75% (Promo Terbatas)</span>
                   </span>
                 </div>
               </div>
@@ -2079,12 +2309,16 @@ export default function KapsulProductionFlowApp() {
                   <div className="flex items-center justify-between">
                     <span
                       className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full ${
-                        isDark ? 'text-amber-200 bg-amber-400/15' : 'text-amber-950 bg-amber-100/80'
+                        isDark
+                          ? 'text-amber-200 bg-amber-400/15'
+                          : 'text-amber-950 bg-amber-100/80'
                       }`}
                     >
                       <Heart
                         className={`w-3 h-3 ${
-                          isDark ? 'fill-amber-300 text-amber-300' : 'fill-amber-900 text-amber-900'
+                          isDark
+                            ? 'fill-amber-300 text-amber-300'
+                            : 'fill-amber-900 text-amber-900'
                         }`}
                       />
                       <span>Untuk Pasangan</span>
@@ -2140,12 +2374,16 @@ export default function KapsulProductionFlowApp() {
                   <div className="flex items-center justify-between">
                     <span
                       className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full ${
-                        isDark ? 'text-rose-200 bg-rose-400/15' : 'text-pink-950 bg-pink-100/80'
+                        isDark
+                          ? 'text-rose-200 bg-rose-400/15'
+                          : 'text-pink-950 bg-pink-100/80'
                       }`}
                     >
                       <Star
                         className={`w-3 h-3 ${
-                          isDark ? 'fill-rose-300 text-rose-300' : 'fill-pink-900 text-pink-900'
+                          isDark
+                            ? 'fill-rose-300 text-rose-300'
+                            : 'fill-pink-900 text-pink-900'
                         }`}
                       />
                       <span>Untuk Sahabat</span>
@@ -2163,7 +2401,9 @@ export default function KapsulProductionFlowApp() {
                   <div className="flex items-center gap-4">
                     <div
                       className={`w-20 h-20 shrink-0 rounded-2xl border p-1.5 animate-float-soft ${
-                        isDark ? 'bg-zinc-950/80 border-zinc-800' : 'bg-white/95 border-rose-200/60'
+                        isDark
+                          ? 'bg-zinc-950/80 border-zinc-800'
+                          : 'bg-white/95 border-rose-200/60'
                       }`}
                     >
                       <CapsuleMascot theme="sahabat" mood="normal" />
@@ -2189,9 +2429,8 @@ export default function KapsulProductionFlowApp() {
               </div>
             </section>
 
-            {/* 5. WARM CLOSING QUOTE CARD (LOVE ANIMATION 5: RADIATING HEART RIPPLE) */}
+            {/* 5. WARM CLOSING QUOTE CARD */}
             <section className="relative z-10 max-w-2xl mx-auto px-4 sm:px-6 pt-10 pb-24 sm:pt-14 sm:pb-28">
-              {/* Section 5 Love Animation: Radiating Heartbeat Ripple */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none select-none flex items-center justify-center w-24 h-24 mx-auto -mb-8 relative z-0"
@@ -2327,11 +2566,9 @@ export default function KapsulProductionFlowApp() {
                       }`}
                     >
                       Link pesananmu:{' '}
-                      <strong className="font-mono">
-                        https://kapsul.id/{lastSubmittedOrder.slug}
-                      </strong>{' '}
-                      (PIN: <strong className="font-mono">{lastSubmittedOrder.pin}</strong>). Tim
-                      kami sedang mengecek bukti transfer QRIS kamu.
+                      <strong className="font-mono">https://kapsul.id/{lastSubmittedOrder.slug}</strong>{' '}
+                      (PIN: <strong className="font-mono">{lastSubmittedOrder.pin}</strong>). Tim kami
+                      sedang mengecek bukti transfer QRIS kamu.
                     </p>
                   </div>
                 </div>
@@ -2412,9 +2649,7 @@ export default function KapsulProductionFlowApp() {
                           : 'bg-[#FAFAF9] border-[#E4E4E7] focus-within:border-zinc-900 focus-within:bg-white'
                       }`}
                     >
-                      <span className="pl-3.5 pr-1 text-xs font-mono text-zinc-400">
-                        kapsul.id/
-                      </span>
+                      <span className="pl-3.5 pr-1 text-xs font-mono text-zinc-400">kapsul.id/</span>
                       <input
                         type="text"
                         required
@@ -2542,12 +2777,8 @@ export default function KapsulProductionFlowApp() {
                       <option value="Nadhif Basalamah — Bergema Sampai Selamanya">
                         Nadhif Basalamah — Bergema Sampai Selamanya
                       </option>
-                      <option value="Dewa 19 — Kangen (Acoustic)">
-                        Dewa 19 — Kangen (Acoustic)
-                      </option>
-                      <option value="BTS — Spring Day (Piano Ver.)">
-                        BTS — Spring Day (Piano Ver.)
-                      </option>
+                      <option value="Dewa 19 — Kangen (Acoustic)">Dewa 19 — Kangen (Acoustic)</option>
+                      <option value="BTS — Spring Day (Piano Ver.)">BTS — Spring Day (Piano Ver.)</option>
                       <option value="NewJeans — Ditto (Lo-Fi)">NewJeans — Ditto (Lo-Fi)</option>
                     </select>
                   </div>
@@ -2569,9 +2800,7 @@ export default function KapsulProductionFlowApp() {
                       showToast('Template 6 kartu dikembalikan');
                     }}
                     className={`inline-flex items-center gap-1 text-xs font-medium cursor-pointer ${
-                      isDark
-                        ? 'text-zinc-400 hover:text-white'
-                        : 'text-zinc-500 hover:text-zinc-900'
+                      isDark ? 'text-zinc-400 hover:text-white' : 'text-zinc-500 hover:text-zinc-900'
                     }`}
                   >
                     <RotateCcw className="w-3 h-3" />
@@ -2593,8 +2822,8 @@ export default function KapsulProductionFlowApp() {
                               ? 'border-amber-300 bg-amber-300 text-zinc-950 font-semibold'
                               : 'border-zinc-900 bg-zinc-900 text-white font-semibold'
                             : isDark
-                              ? 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white'
-                              : 'border-[#E4E4E7] bg-white text-zinc-600 hover:text-zinc-900'
+                            ? 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white'
+                            : 'border-[#E4E4E7] bg-white text-zinc-600 hover:text-zinc-900'
                         }`}
                       >
                         {CARD_SHORT_TABS[k]}
@@ -2614,15 +2843,13 @@ export default function KapsulProductionFlowApp() {
                         isDark ? 'text-zinc-200' : 'text-zinc-800'
                       }`}
                     >
-                      {CARD_LABELS[activeCardTab]}
+                      {CARD_EDITOR_TITLES[activeCardTab]}
                     </span>
-                    <span className="text-[11px] font-mono text-zinc-400">
-                      cards.{activeCardTab}
-                    </span>
+                    <span className="text-[11px] font-mono text-zinc-400">cards.{activeCardTab}</span>
                   </div>
                   <input
                     type="text"
-                    value={draftCards[activeCardTab].title}
+                    value={draftCards[activeCardTab]?.title || ''}
                     onChange={(e) =>
                       setDraftCards((prev) => ({
                         ...prev,
@@ -2638,7 +2865,7 @@ export default function KapsulProductionFlowApp() {
                   />
                   <textarea
                     rows={3}
-                    value={draftCards[activeCardTab].body}
+                    value={draftCards[activeCardTab]?.body || ''}
                     onChange={(e) =>
                       setDraftCards((prev) => ({
                         ...prev,
@@ -2652,6 +2879,505 @@ export default function KapsulProductionFlowApp() {
                         : 'bg-white border-[#E4E4E7] focus:border-zinc-900 text-zinc-800'
                     }`}
                   />
+
+                  {/* Anniversary Time-Lock + 3-Grid Vertical Photobooth Polaroid Config */}
+                  {activeCardTab === 'special' && (
+                    <div
+                      className={`mt-3 pt-3 border-t space-y-3.5 ${
+                        isDark ? 'border-zinc-800' : 'border-zinc-200'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-500">
+                          <Clock className="w-3.5 h-3.5" />
+                          <span>Time-Locked Capsule & 3-Grid Polaroid Strip</span>
+                        </span>
+                        <span className="text-[10px] font-mono text-zinc-400">Anniversary Special</span>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label
+                            className={`block text-[11px] font-medium mb-1 ${
+                              isDark ? 'text-zinc-400' : 'text-zinc-600'
+                            }`}
+                          >
+                            Tanggal & Jam Kapsul Terbuka
+                          </label>
+                          <div className="relative">
+                            {(() => {
+                              const rawVal = draftCards.special.unlockAt || '';
+                              const parsedDate = rawVal ? new Date(rawVal) : null;
+                              const isValidDate = parsedDate && !Number.isNaN(parsedDate.getTime());
+                              const selectedHour = isValidDate
+                                ? String(parsedDate.getHours()).padStart(2, '0')
+                                : '00';
+                              const selectedMinute = isValidDate
+                                ? String(parsedDate.getMinutes()).padStart(2, '0')
+                                : '00';
+
+                              const MONTH_NAMES = [
+                                'Januari',
+                                'Februari',
+                                'Maret',
+                                'April',
+                                'Mei',
+                                'Juni',
+                                'Juli',
+                                'Agustus',
+                                'September',
+                                'Oktober',
+                                'November',
+                                'Desember',
+                              ];
+                              const DAY_NAMES = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+                              const applyDateTimeParts = (
+                                year: number,
+                                monthZeroBased: number,
+                                day: number,
+                                hourStr: string,
+                                minuteStr: string
+                              ) => {
+                                const yyyy = String(year);
+                                const mm = String(monthZeroBased + 1).padStart(2, '0');
+                                const dd = String(day).padStart(2, '0');
+                                const isoLocal = `${yyyy}-${mm}-${dd}T${hourStr}:${minuteStr}`;
+                                setDraftCards((prev) => ({
+                                  ...prev,
+                                  special: { ...prev.special, unlockAt: isoLocal },
+                                }));
+                              };
+
+                              const firstDayOfMonth = new Date(
+                                pickerViewDate.year,
+                                pickerViewDate.month,
+                                1
+                              ).getDay();
+                              const daysInMonth = new Date(
+                                pickerViewDate.year,
+                                pickerViewDate.month + 1,
+                                0
+                              ).getDate();
+
+                              return (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (isValidDate && parsedDate) {
+                                        setPickerViewDate({
+                                          year: parsedDate.getFullYear(),
+                                          month: parsedDate.getMonth(),
+                                        });
+                                      }
+                                      setDatePickerOpen((o) => !o);
+                                    }}
+                                    className={`w-full flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs transition cursor-pointer ${
+                                      datePickerOpen
+                                        ? isDark
+                                          ? 'bg-zinc-900 border-amber-300 text-zinc-100 ring-2 ring-amber-300/20'
+                                          : 'bg-white border-zinc-900 text-zinc-900 ring-2 ring-zinc-900/10'
+                                        : isDark
+                                        ? 'bg-zinc-900 border-zinc-800 hover:border-zinc-700 text-zinc-100'
+                                        : 'bg-white border-[#E4E4E7] hover:border-zinc-400 text-zinc-900'
+                                    }`}
+                                  >
+                                    <span className="inline-flex items-center gap-2 truncate">
+                                      <Calendar className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                                      {isValidDate && parsedDate ? (
+                                        <span className="font-medium truncate">
+                                          {parsedDate.toLocaleDateString('id-ID', {
+                                            day: 'numeric',
+                                            month: 'short',
+                                            year: 'numeric',
+                                          })}{' '}
+                                          • <span className="font-mono">{selectedHour}:{selectedMinute}</span>
+                                        </span>
+                                      ) : (
+                                        <span className="text-zinc-400">
+                                          Pilih tanggal & jam buka...
+                                        </span>
+                                      )}
+                                    </span>
+                                    {rawVal && (
+                                      <span
+                                        role="button"
+                                        tabIndex={0}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setDraftCards((prev) => ({
+                                            ...prev,
+                                            special: { ...prev.special, unlockAt: '' },
+                                          }));
+                                        }}
+                                        onKeyDown={(e) => {
+                                          if (e.key === 'Enter' || e.key === ' ') {
+                                            e.stopPropagation();
+                                            setDraftCards((prev) => ({
+                                              ...prev,
+                                              special: { ...prev.special, unlockAt: '' },
+                                            }));
+                                          }
+                                        }}
+                                        title="Hapus jadwal kunci"
+                                        className="p-0.5 rounded-full text-zinc-400 hover:text-rose-500"
+                                      >
+                                        <X className="w-3 h-3" />
+                                      </span>
+                                    )}
+                                  </button>
+
+                                  {datePickerOpen && (
+                                    <div
+                                      className={`mt-2 sm:absolute sm:left-0 sm:top-full z-30 w-full sm:w-[292px] rounded-2xl border p-3.5 shadow-xl space-y-3 ${
+                                        isDark
+                                          ? 'bg-zinc-900 border-zinc-700 text-zinc-100'
+                                          : 'bg-white border-zinc-200 text-zinc-900'
+                                      }`}
+                                    >
+                                      {/* Month & Year Navigation */}
+                                      <div className="flex items-center justify-between">
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setPickerViewDate((prev) =>
+                                              prev.month === 0
+                                                ? { year: prev.year - 1, month: 11 }
+                                                : { year: prev.year, month: prev.month - 1 }
+                                            )
+                                          }
+                                          className={`p-1.5 rounded-xl border transition cursor-pointer ${
+                                            isDark
+                                              ? 'border-zinc-800 hover:bg-zinc-800 text-zinc-300'
+                                              : 'border-zinc-200 hover:bg-zinc-100 text-zinc-600'
+                                          }`}
+                                        >
+                                          <ChevronLeft className="w-3.5 h-3.5" />
+                                        </button>
+                                        <span className="text-xs font-bold">
+                                          {MONTH_NAMES[pickerViewDate.month]} {pickerViewDate.year}
+                                        </span>
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setPickerViewDate((prev) =>
+                                              prev.month === 11
+                                                ? { year: prev.year + 1, month: 0 }
+                                                : { year: prev.year, month: prev.month + 1 }
+                                            )
+                                          }
+                                          className={`p-1.5 rounded-xl border transition cursor-pointer ${
+                                            isDark
+                                              ? 'border-zinc-800 hover:bg-zinc-800 text-zinc-300'
+                                              : 'border-zinc-200 hover:bg-zinc-100 text-zinc-600'
+                                          }`}
+                                        >
+                                          <ChevronRight className="w-3.5 h-3.5" />
+                                        </button>
+                                      </div>
+
+                                      {/* Weekday Headers */}
+                                      <div className="grid grid-cols-7 gap-1 text-center">
+                                        {DAY_NAMES.map((d) => (
+                                          <div
+                                            key={d}
+                                            className="text-[10px] font-semibold text-zinc-400 py-0.5"
+                                          >
+                                            {d}
+                                          </div>
+                                        ))}
+                                      </div>
+
+                                      {/* Calendar Day Cells */}
+                                      <div className="grid grid-cols-7 gap-1 text-center">
+                                        {Array.from({ length: firstDayOfMonth }).map((_, idx) => (
+                                          <div key={`empty-${idx}`} className="h-7" />
+                                        ))}
+                                        {Array.from({ length: daysInMonth }).map((_, idx) => {
+                                          const dayNum = idx + 1;
+                                          const isSelected =
+                                            isValidDate &&
+                                            parsedDate &&
+                                            parsedDate.getFullYear() === pickerViewDate.year &&
+                                            parsedDate.getMonth() === pickerViewDate.month &&
+                                            parsedDate.getDate() === dayNum;
+
+                                          return (
+                                            <button
+                                              key={dayNum}
+                                              type="button"
+                                              onClick={() =>
+                                                applyDateTimeParts(
+                                                  pickerViewDate.year,
+                                                  pickerViewDate.month,
+                                                  dayNum,
+                                                  selectedHour,
+                                                  selectedMinute
+                                                )
+                                              }
+                                              className={`h-7 rounded-xl text-[11px] font-semibold transition cursor-pointer ${
+                                                isSelected
+                                                  ? isDark
+                                                    ? 'bg-rose-400 text-zinc-950 font-bold shadow-2xs'
+                                                    : 'bg-rose-600 text-white font-bold shadow-2xs'
+                                                  : isDark
+                                                  ? 'hover:bg-zinc-800 text-zinc-200'
+                                                  : 'hover:bg-rose-50 hover:text-rose-700 text-zinc-700'
+                                              }`}
+                                            >
+                                              {dayNum}
+                                            </button>
+                                          );
+                                        })}
+                                      </div>
+
+                                      {/* Time Selector (Hour & Minute) */}
+                                      <div
+                                        className={`pt-2.5 border-t flex items-center justify-between gap-2 ${
+                                          isDark ? 'border-zinc-800' : 'border-zinc-100'
+                                        }`}
+                                      >
+                                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400">
+                                          <Clock className="w-3 h-3" />
+                                          <span>Jam Buka</span>
+                                        </span>
+                                        <div className="flex items-center gap-1 font-mono text-xs">
+                                          <select
+                                            value={selectedHour}
+                                            onChange={(e) => {
+                                              const base =
+                                                isValidDate && parsedDate ? parsedDate : new Date();
+                                              applyDateTimeParts(
+                                                base.getFullYear(),
+                                                base.getMonth(),
+                                                base.getDate(),
+                                                e.target.value,
+                                                selectedMinute
+                                              );
+                                            }}
+                                            className={`rounded-lg border px-2 py-1 text-xs font-mono focus:outline-none cursor-pointer ${
+                                              isDark
+                                                ? 'bg-zinc-950 border-zinc-800 text-zinc-100'
+                                                : 'bg-zinc-50 border-zinc-200 text-zinc-900'
+                                            }`}
+                                          >
+                                            {Array.from({ length: 24 }).map((_, h) => {
+                                              const hh = String(h).padStart(2, '0');
+                                              return (
+                                                <option key={hh} value={hh}>
+                                                  {hh}
+                                                </option>
+                                              );
+                                            })}
+                                          </select>
+                                          <span>:</span>
+                                          <select
+                                            value={selectedMinute}
+                                            onChange={(e) => {
+                                              const base =
+                                                isValidDate && parsedDate ? parsedDate : new Date();
+                                              applyDateTimeParts(
+                                                base.getFullYear(),
+                                                base.getMonth(),
+                                                base.getDate(),
+                                                selectedHour,
+                                                e.target.value
+                                              );
+                                            }}
+                                            className={`rounded-lg border px-2 py-1 text-xs font-mono focus:outline-none cursor-pointer ${
+                                              isDark
+                                                ? 'bg-zinc-950 border-zinc-800 text-zinc-100'
+                                                : 'bg-zinc-50 border-zinc-200 text-zinc-900'
+                                            }`}
+                                          >
+                                            {['00', '15', '30', '45'].map((mm) => (
+                                              <option key={mm} value={mm}>
+                                                {mm}
+                                              </option>
+                                            ))}
+                                          </select>
+                                        </div>
+                                      </div>
+
+                                      {/* Quick Action Footer */}
+                                      <div className="flex items-center justify-between gap-2 pt-1">
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            const tmr = new Date();
+                                            tmr.setDate(tmr.getDate() + 1);
+                                            setPickerViewDate({
+                                              year: tmr.getFullYear(),
+                                              month: tmr.getMonth(),
+                                            });
+                                            applyDateTimeParts(
+                                              tmr.getFullYear(),
+                                              tmr.getMonth(),
+                                              tmr.getDate(),
+                                              '00',
+                                              '00'
+                                            );
+                                          }}
+                                          className={`text-[11px] font-semibold underline cursor-pointer ${
+                                            isDark ? 'text-rose-300' : 'text-rose-600'
+                                          }`}
+                                        >
+                                          Besok 00:00
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => setDatePickerOpen(false)}
+                                          className={`px-3 py-1 rounded-xl text-[11px] font-bold cursor-pointer ${
+                                            isDark
+                                              ? 'bg-amber-300 text-zinc-950'
+                                              : 'bg-zinc-900 text-white'
+                                          }`}
+                                        >
+                                          Selesai
+                                        </button>
+                                      </div>
+                                    </div>
+                                  )}
+                                </>
+                              );
+                            })()}
+                          </div>
+                        </div>
+
+                        <div>
+                          <label
+                            className={`block text-[11px] font-medium mb-1 ${
+                              isDark ? 'text-zinc-400' : 'text-zinc-600'
+                            }`}
+                          >
+                            Template Background Polaroid
+                          </label>
+                          <select
+                            value={draftCards.special.polaroidTemplate || 'rose-love'}
+                            onChange={(e) =>
+                              setDraftCards((prev) => ({
+                                ...prev,
+                                special: {
+                                  ...prev.special,
+                                  polaroidTemplate: e.target.value as PolaroidTemplateKey,
+                                },
+                              }))
+                            }
+                            className={`w-full rounded-lg border focus:outline-none px-3 py-2 text-xs ${
+                              isDark
+                                ? 'bg-zinc-900 border-zinc-800 focus:border-amber-300 text-zinc-100'
+                                : 'bg-white border-[#E4E4E7] focus:border-zinc-900 text-zinc-900'
+                            }`}
+                          >
+                            {(Object.keys(POLAROID_TEMPLATES) as PolaroidTemplateKey[]).map((tplKey) => (
+                              <option key={tplKey} value={tplKey}>
+                                {POLAROID_TEMPLATES[tplKey].name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label
+                          className={`block text-[11px] font-medium mb-1.5 ${
+                            isDark ? 'text-zinc-400' : 'text-zinc-600'
+                          }`}
+                        >
+                          Upload 3 Foto Kenangan (Grid 3 Vertikal • Photobooth Strip)
+                        </label>
+                        <div className="grid grid-cols-3 gap-2">
+                          {[0, 1, 2].map((slotIdx) => {
+                            const existingPhoto = draftCards.special.polaroidPhotos?.[slotIdx];
+                            return (
+                              <label
+                                key={slotIdx}
+                                className={`flex flex-col items-center justify-center gap-1 rounded-lg border border-dashed p-2.5 text-center cursor-pointer transition ${
+                                  isDark
+                                    ? 'bg-zinc-900 border-zinc-700 hover:border-amber-300 text-zinc-200'
+                                    : 'bg-white border-zinc-300 hover:border-zinc-900 text-zinc-700'
+                                }`}
+                              >
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  onChange={(e) => handlePolaroidPhotoUpload(slotIdx, e)}
+                                  className="hidden"
+                                />
+                                {existingPhoto ? (
+                                  <img
+                                    src={existingPhoto}
+                                    alt={`Slot ${slotIdx + 1}`}
+                                    className="w-full h-12 object-cover rounded"
+                                  />
+                                ) : (
+                                  <Camera className="w-4 h-4 text-rose-500" />
+                                )}
+                                <span className="text-[10px] font-semibold">
+                                  {existingPhoto ? `Ganti #${slotIdx + 1}` : `Foto #${slotIdx + 1}`}
+                                </span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label
+                            className={`block text-[11px] font-medium mb-1 ${
+                              isDark ? 'text-zinc-400' : 'text-zinc-600'
+                            }`}
+                          >
+                            Caption Bawah Strip Polaroid
+                          </label>
+                          <input
+                            type="text"
+                            value={draftCards.special.polaroidCaption || ''}
+                            onChange={(e) =>
+                              setDraftCards((prev) => ({
+                                ...prev,
+                                special: { ...prev.special, polaroidCaption: e.target.value },
+                              }))
+                            }
+                            placeholder="Contoh: 25 Des • Malam Pertama Kita"
+                            className={`w-full rounded-lg border focus:outline-none px-3 py-2 text-xs ${
+                              isDark
+                                ? 'bg-zinc-900 border-zinc-800 focus:border-amber-300 text-zinc-100'
+                                : 'bg-white border-[#E4E4E7] focus:border-zinc-900 text-zinc-900'
+                            }`}
+                          />
+                        </div>
+
+                        <div>
+                          <label
+                            className={`block text-[11px] font-medium mb-1 ${
+                              isDark ? 'text-zinc-400' : 'text-zinc-600'
+                            }`}
+                          >
+                            Pesan Rahasia di Balik Foto (Saat Di-Flip)
+                          </label>
+                          <input
+                            type="text"
+                            value={draftCards.special.polaroidBackNote || ''}
+                            onChange={(e) =>
+                              setDraftCards((prev) => ({
+                                ...prev,
+                                special: { ...prev.special, polaroidBackNote: e.target.value },
+                              }))
+                            }
+                            placeholder="Catatan manis saat foto diputar..."
+                            className={`w-full rounded-lg border focus:outline-none px-3 py-2 text-xs ${
+                              isDark
+                                ? 'bg-zinc-900 border-zinc-800 focus:border-amber-300 text-zinc-100'
+                                : 'bg-white border-[#E4E4E7] focus:border-zinc-900 text-zinc-900'
+                            }`}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -2682,38 +3408,11 @@ export default function KapsulProductionFlowApp() {
                       Scan QRIS
                     </div>
                     <svg viewBox="0 0 120 120" className="w-24 h-24 mx-auto my-2" fill="#18181B">
-                      <rect
-                        x="8"
-                        y="8"
-                        width="30"
-                        height="30"
-                        rx="3"
-                        fill="none"
-                        stroke="#18181B"
-                        strokeWidth="6"
-                      />
+                      <rect x="8" y="8" width="30" height="30" rx="3" fill="none" stroke="#18181B" strokeWidth="6" />
                       <rect x="16" y="16" width="14" height="14" rx="1" />
-                      <rect
-                        x="82"
-                        y="8"
-                        width="30"
-                        height="30"
-                        rx="3"
-                        fill="none"
-                        stroke="#18181B"
-                        strokeWidth="6"
-                      />
+                      <rect x="82" y="8" width="30" height="30" rx="3" fill="none" stroke="#18181B" strokeWidth="6" />
                       <rect x="90" y="16" width="14" height="14" rx="1" />
-                      <rect
-                        x="8"
-                        y="82"
-                        width="30"
-                        height="30"
-                        rx="3"
-                        fill="none"
-                        stroke="#18181B"
-                        strokeWidth="6"
-                      />
+                      <rect x="8" y="82" width="30" height="30" rx="3" fill="none" stroke="#18181B" strokeWidth="6" />
                       <rect x="16" y="90" width="14" height="14" rx="1" />
                       <rect x="48" y="10" width="8" height="8" />
                       <rect x="64" y="10" width="8" height="16" />
@@ -2768,12 +3467,7 @@ export default function KapsulProductionFlowApp() {
                             : 'border-zinc-300 hover:border-zinc-900 bg-white'
                         }`}
                       >
-                        <input
-                          type="file"
-                          accept="image/*"
-                          onChange={handleReceiptUpload}
-                          className="hidden"
-                        />
+                        <input type="file" accept="image/*" onChange={handleReceiptUpload} className="hidden" />
                         {draftReceipt.url ? (
                           <div className="flex items-center gap-3 text-left">
                             <img
@@ -2863,8 +3557,7 @@ export default function KapsulProductionFlowApp() {
                       Login Owner Dashboard
                     </h1>
                     <p className={`text-xs ${isDark ? 'text-zinc-400' : 'text-[#71717A]'}`}>
-                      Rute ini tersembunyi dari navigasi publik dan hanya bisa diakses oleh pemilik
-                      sistem.
+                      Rute ini tersembunyi dari navigasi publik dan hanya bisa diakses oleh pemilik sistem.
                     </p>
                   </div>
 
@@ -2971,7 +3664,6 @@ export default function KapsulProductionFlowApp() {
                   </button>
                 </div>
 
-                {/* 3 KPI Summary Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                   <div
                     className={`border rounded-2xl p-4 ${
@@ -2979,15 +3671,11 @@ export default function KapsulProductionFlowApp() {
                     }`}
                   >
                     <div className="text-xs text-zinc-400">Sudah Transfer</div>
-                    <div
-                      className={`text-xl font-bold mt-1 ${isDark ? 'text-white' : 'text-zinc-900'}`}
-                    >
+                    <div className={`text-xl font-bold mt-1 ${isDark ? 'text-white' : 'text-zinc-900'}`}>
                       {paidCount} Orang
                     </div>
                     <div className="text-[11px] text-amber-500 mt-0.5">
-                      {unverifiedCount > 0
-                        ? `${unverifiedCount} menunggu verifikasi`
-                        : 'Semua mutasi valid'}
+                      {unverifiedCount > 0 ? `${unverifiedCount} menunggu verifikasi` : 'Semua mutasi valid'}
                     </div>
                   </div>
                   <div
@@ -2996,9 +3684,7 @@ export default function KapsulProductionFlowApp() {
                     }`}
                   >
                     <div className="text-xs text-zinc-400">Total Dana Masuk</div>
-                    <div
-                      className={`text-xl font-bold mt-1 ${isDark ? 'text-white' : 'text-zinc-900'}`}
-                    >
+                    <div className={`text-xl font-bold mt-1 ${isDark ? 'text-white' : 'text-zinc-900'}`}>
                       Rp {(paidCount * 49000).toLocaleString('id-ID')}
                     </div>
                     <div className="text-[11px] text-zinc-400 mt-0.5">Tabel public.orders</div>
@@ -3009,18 +3695,14 @@ export default function KapsulProductionFlowApp() {
                     }`}
                   >
                     <div className="text-xs text-zinc-400">URL Kapsul Aktif</div>
-                    <div
-                      className={`text-xl font-bold mt-1 ${isDark ? 'text-white' : 'text-zinc-900'}`}
-                    >
+                    <div className={`text-xl font-bold mt-1 ${isDark ? 'text-white' : 'text-zinc-900'}`}>
                       {publishedCount} Link
                     </div>
                     <div className="text-[11px] text-zinc-400 mt-0.5">Single-repo /[slug]</div>
                   </div>
                 </div>
 
-                {/* Split Workspace */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                  {/* Left: Compact, Searchable, Filterable & Paginated Order List */}
                   <div
                     className={`lg:col-span-5 border rounded-2xl p-4 sm:p-5 space-y-3 ${
                       isDark ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-[#E4E4E7]'
@@ -3028,9 +3710,7 @@ export default function KapsulProductionFlowApp() {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <h2
-                          className={`text-sm font-bold ${isDark ? 'text-white' : 'text-zinc-900'}`}
-                        >
+                        <h2 className={`text-sm font-bold ${isDark ? 'text-white' : 'text-zinc-900'}`}>
                           Daftar Order Masuk
                         </h2>
                         <span
@@ -3046,9 +3726,7 @@ export default function KapsulProductionFlowApp() {
                           type="button"
                           onClick={handleSeedBulkOrders}
                           className={`text-[11px] font-medium underline cursor-pointer ${
-                            isDark
-                              ? 'text-zinc-400 hover:text-white'
-                              : 'text-zinc-500 hover:text-zinc-900'
+                            isDark ? 'text-zinc-400 hover:text-white' : 'text-zinc-500 hover:text-zinc-900'
                           }`}
                         >
                           +12 Order
@@ -3057,9 +3735,7 @@ export default function KapsulProductionFlowApp() {
                           type="button"
                           onClick={() => navigateTo('/orders')}
                           className={`text-[11px] font-medium cursor-pointer ${
-                            isDark
-                              ? 'text-zinc-400 hover:text-white'
-                              : 'text-zinc-500 hover:text-zinc-900'
+                            isDark ? 'text-zinc-400 hover:text-white' : 'text-zinc-500 hover:text-zinc-900'
                           }`}
                         >
                           + Form
@@ -3067,7 +3743,6 @@ export default function KapsulProductionFlowApp() {
                       </div>
                     </div>
 
-                    {/* Search Input */}
                     <div className="relative">
                       <input
                         type="text"
@@ -3098,7 +3773,6 @@ export default function KapsulProductionFlowApp() {
                       )}
                     </div>
 
-                    {/* Filter Tabs */}
                     <div
                       className={`grid grid-cols-3 gap-1 p-1 rounded-xl border text-[11px] ${
                         isDark ? 'bg-zinc-950 border-zinc-800' : 'bg-[#FAFAF9] border-[#E4E4E7]'
@@ -3131,7 +3805,6 @@ export default function KapsulProductionFlowApp() {
                       ))}
                     </div>
 
-                    {/* Compact Scrollable List */}
                     <div
                       className={`divide-y border rounded-xl overflow-y-auto max-h-[370px] ${
                         isDark
@@ -3150,8 +3823,8 @@ export default function KapsulProductionFlowApp() {
                             o.status === 'published'
                               ? 'bg-emerald-500'
                               : o.payment.verified
-                                ? 'bg-sky-500'
-                                : 'bg-amber-400';
+                              ? 'bg-sky-500'
+                              : 'bg-amber-400';
 
                           return (
                             <div
@@ -3163,8 +3836,8 @@ export default function KapsulProductionFlowApp() {
                                     ? 'bg-zinc-800/90'
                                     : 'bg-zinc-100/90'
                                   : isDark
-                                    ? 'hover:bg-zinc-900'
-                                    : 'hover:bg-[#FAFAF9]'
+                                  ? 'hover:bg-zinc-900'
+                                  : 'hover:bg-[#FAFAF9]'
                               }`}
                             >
                               <div className="flex items-center gap-2.5 min-w-0">
@@ -3183,8 +3856,7 @@ export default function KapsulProductionFlowApp() {
                                     </span>
                                   </div>
                                   <div className="text-[11px] text-zinc-500 truncate">
-                                    {o.recipientName} <span className="opacity-50">•</span>{' '}
-                                    {o.senderName}
+                                    {o.recipientName} <span className="opacity-50">•</span> {o.senderName}
                                   </div>
                                 </div>
                               </div>
@@ -3218,14 +3890,13 @@ export default function KapsulProductionFlowApp() {
                       )}
                     </div>
 
-                    {/* Pagination Bar */}
                     <div className="flex items-center justify-between pt-1 text-[11px] text-zinc-400">
                       <span>
                         {filteredAdminOrders.length === 0
                           ? '0 pesanan ditemukan'
                           : `Menampilkan ${startIdx + 1}–${Math.min(
                               startIdx + ADMIN_PAGE_SIZE,
-                              filteredAdminOrders.length,
+                              filteredAdminOrders.length
                             )} dari ${filteredAdminOrders.length}`}
                       </span>
                       <div className="flex items-center gap-1">
@@ -3257,7 +3928,6 @@ export default function KapsulProductionFlowApp() {
                     </div>
                   </div>
 
-                  {/* Right: Order Inspector */}
                   {inspectedOrder && (
                     <div
                       className={`lg:col-span-7 border rounded-2xl p-5 sm:p-6 space-y-5 ${
@@ -3270,9 +3940,7 @@ export default function KapsulProductionFlowApp() {
                         }`}
                       >
                         <div>
-                          <span className="text-[11px] font-mono text-zinc-400">
-                            Detail & Verifikasi
-                          </span>
+                          <span className="text-[11px] font-mono text-zinc-400">Detail & Verifikasi</span>
                           <h3
                             className={`text-base font-bold mt-0.5 ${
                               isDark ? 'text-white' : 'text-zinc-900'
@@ -3304,7 +3972,6 @@ export default function KapsulProductionFlowApp() {
                         )}
                       </div>
 
-                      {/* Receipt Verification Box */}
                       <div
                         className={`border rounded-xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${
                           isDark ? 'bg-zinc-950 border-zinc-800' : 'bg-[#FAFAF9] border-[#E4E4E7]'
@@ -3362,7 +4029,6 @@ export default function KapsulProductionFlowApp() {
                         </div>
                       </div>
 
-                      {/* 6 Custom Cards Grid */}
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
                           <span
@@ -3377,7 +4043,7 @@ export default function KapsulProductionFlowApp() {
                             onClick={() =>
                               copyTextSafe(
                                 `'${inspectedOrder.slug}': ${JSON.stringify(inspectedOrder, null, 2)},`,
-                                `Snippet /${inspectedOrder.slug} disalin`,
+                                `Snippet /${inspectedOrder.slug} disalin`
                               )
                             }
                             className="inline-flex items-center gap-1 text-[11px] font-mono text-zinc-400 hover:text-zinc-200 underline cursor-pointer"
@@ -3400,6 +4066,7 @@ export default function KapsulProductionFlowApp() {
                               >
                                 <div className="text-[10px] font-medium text-zinc-400">
                                   0{idx + 1} • {c.tag}
+                                  {k === 'special' && c.unlockAt ? ' • Time-Locked' : ''}
                                 </div>
                                 <div
                                   className={`text-xs font-semibold mt-0.5 truncate ${
@@ -3408,16 +4075,13 @@ export default function KapsulProductionFlowApp() {
                                 >
                                   {c.title}
                                 </div>
-                                <p className="text-[11px] text-zinc-500 mt-0.5 line-clamp-2">
-                                  {c.body}
-                                </p>
+                                <p className="text-[11px] text-zinc-500 mt-0.5 line-clamp-2">{c.body}</p>
                               </div>
                             );
                           })}
                         </div>
                       </div>
 
-                      {/* Publish & Preview Actions */}
                       <div className="pt-1 space-y-3">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                           <button
@@ -3429,15 +4093,15 @@ export default function KapsulProductionFlowApp() {
                                   ? 'bg-zinc-800 text-zinc-500 cursor-not-allowed'
                                   : 'bg-zinc-100 text-zinc-400 cursor-not-allowed'
                                 : isDark
-                                  ? 'bg-amber-300 hover:bg-amber-200 text-zinc-950 cursor-pointer'
-                                  : 'bg-zinc-900 hover:bg-zinc-800 text-white cursor-pointer'
+                                ? 'bg-amber-300 hover:bg-amber-200 text-zinc-950 cursor-pointer'
+                                : 'bg-zinc-900 hover:bg-zinc-800 text-white cursor-pointer'
                             }`}
                           >
                             {!inspectedOrder.payment.verified
                               ? 'Verifikasi bukti dulu'
                               : inspectedOrder.status === 'published'
-                                ? `Update /${inspectedOrder.slug}`
-                                : `Publish /${inspectedOrder.slug}`}
+                              ? `Update /${inspectedOrder.slug}`
+                              : `Publish /${inspectedOrder.slug}`}
                           </button>
                           <button
                             type="button"
@@ -3471,9 +4135,7 @@ export default function KapsulProductionFlowApp() {
                               copyTextSafe(msg, 'Pesan serah terima WhatsApp disalin');
                             }}
                             className={`inline-flex items-center gap-1 font-medium cursor-pointer shrink-0 ${
-                              isDark
-                                ? 'text-amber-300 hover:text-amber-200'
-                                : 'text-zinc-700 hover:text-zinc-900'
+                              isDark ? 'text-amber-300 hover:text-amber-200' : 'text-zinc-700 hover:text-zinc-900'
                             }`}
                           >
                             <span>Salin pesan WhatsApp</span>
@@ -3560,10 +4222,7 @@ export default function KapsulProductionFlowApp() {
                       <Lock className="w-3 h-3" />
                       <span>{isPinkCapsule ? 'K-Pop Bestie Capsule' : 'Kapsul Waktu Nailong'}</span>
                     </span>
-                    <h2
-                      style={{ color: capsuleTokens.textMain }}
-                      className="text-lg font-extrabold"
-                    >
+                    <h2 style={{ color: capsuleTokens.textMain }} className="text-lg font-extrabold">
                       Untuk {activeCapsuleOrder.recipientName}
                     </h2>
                     <p style={{ color: capsuleTokens.textSub }} className="text-xs mt-1">
@@ -3703,6 +4362,7 @@ export default function KapsulProductionFlowApp() {
                       const st = cardBadgeStyles[k];
                       const BadgeIcon = st.Icon;
                       const opened = capsuleOpenedIds.includes(k);
+                      const isSpecialLocked = k === 'special' && isSpecialCardTimeLocked(activeCapsuleOrder);
 
                       return (
                         <div
@@ -3713,7 +4373,13 @@ export default function KapsulProductionFlowApp() {
                           className="cursor-pointer bg-white hover:shadow-md rounded-3xl p-4 border-2 transition flex flex-col justify-between relative overflow-hidden"
                         >
                           <div
-                            style={{ backgroundColor: opened ? '#34D399' : capsuleTokens.accent }}
+                            style={{
+                              backgroundColor: isSpecialLocked
+                                ? '#F59E0B'
+                                : opened
+                                ? '#34D399'
+                                : capsuleTokens.accent,
+                            }}
                             className="absolute top-0 left-0 right-0 h-1.5"
                           />
                           <div>
@@ -3725,13 +4391,20 @@ export default function KapsulProductionFlowApp() {
                                 <BadgeIcon className="w-3 h-3" />
                                 <span>{String(c.tag || '')}</span>
                               </span>
-                              <span
-                                className={`text-[11px] font-bold ${
-                                  opened ? 'text-emerald-600' : 'text-rose-500'
-                                }`}
-                              >
-                                {opened ? '✓ Dibuka' : '● Baru'}
-                              </span>
+                              {isSpecialLocked ? (
+                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">
+                                  <Lock className="w-2.5 h-2.5" />
+                                  <span>Time-Locked</span>
+                                </span>
+                              ) : (
+                                <span
+                                  className={`text-[11px] font-bold ${
+                                    opened ? 'text-emerald-600' : 'text-rose-500'
+                                  }`}
+                                >
+                                  {opened ? '✓ Dibuka' : '● Baru'}
+                                </span>
+                              )}
                             </div>
                             <h3
                               style={{ color: capsuleTokens.textMain }}
@@ -3740,16 +4413,22 @@ export default function KapsulProductionFlowApp() {
                               {String(c.title || '')}
                             </h3>
                             <p className="text-xs text-zinc-500 mt-1 line-clamp-2 leading-relaxed">
-                              {String(c.body || '')}
+                              {isSpecialLocked
+                                ? 'Terkunci sampai tanggal Anniversary tiba. Ketuk untuk melihat hitung mundur.'
+                                : String(c.body || '')}
                             </p>
                           </div>
                           <div
                             style={{ color: capsuleTokens.textSub }}
                             className="mt-3.5 pt-2 border-t border-dashed border-zinc-200 flex items-center justify-between text-[11px] font-bold"
                           >
-                            <span>Dari {String(activeCapsuleOrder.senderName || '')}</span>
+                            <span>
+                              {isSpecialLocked
+                                ? 'Menunggu Hari-H'
+                                : `Dari ${String(activeCapsuleOrder.senderName || '')}`}
+                            </span>
                             <span className="inline-flex items-center gap-1">
-                              <span>Buka Amplop</span>
+                              <span>{isSpecialLocked ? 'Lihat Countdown' : 'Buka Amplop'}</span>
                               <ArrowRight className="w-3 h-3" />
                             </span>
                           </div>
@@ -3816,16 +4495,12 @@ export default function KapsulProductionFlowApp() {
         >
           <div
             className={`w-full max-w-sm border rounded-3xl p-5 space-y-4 shadow-2xl ${
-              isDark
-                ? 'bg-zinc-900 border-zinc-800 text-zinc-100'
-                : 'bg-white border-[#E4E4E7] text-zinc-900'
+              isDark ? 'bg-zinc-900 border-zinc-800 text-zinc-100' : 'bg-white border-[#E4E4E7] text-zinc-900'
             }`}
           >
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-xs text-zinc-400">
-                  Bukti Transfer • {zoomedReceiptOrder.id}
-                </div>
+                <div className="text-xs text-zinc-400">Bukti Transfer • {zoomedReceiptOrder.id}</div>
                 <h4 className="text-sm font-bold">{zoomedReceiptOrder.payment.payerName}</h4>
               </div>
               <button
@@ -3879,8 +4554,7 @@ export default function KapsulProductionFlowApp() {
           className="fixed inset-0 z-[120] flex flex-col items-center justify-center bg-zinc-950/60 backdrop-blur-xs px-4"
         >
           {(() => {
-            const c =
-              activeCapsuleOrder.cards[envelopeSeq.cardKey] || DEFAULT_CARDS[envelopeSeq.cardKey];
+            const c = activeCapsuleOrder.cards[envelopeSeq.cardKey] || DEFAULT_CARDS[envelopeSeq.cardKey];
             const flapColor = isPinkCapsule ? '#F472B6' : '#FFD93D';
             const bodyColor = isPinkCapsule ? '#FCE7F3' : '#FFF9E6';
             const backColor = isPinkCapsule ? '#F9A8D4' : '#FCD34D';
@@ -3898,7 +4572,6 @@ export default function KapsulProductionFlowApp() {
                       : 'pointer-events-none'
                   }`}
                 >
-                  {/* Back & Inner Slot */}
                   <div
                     style={{ backgroundColor: backColor, borderColor: strokeColor }}
                     className={`absolute inset-0 rounded-2xl border-2 shadow-2xl transition-opacity duration-300 ${
@@ -3911,20 +4584,21 @@ export default function KapsulProductionFlowApp() {
                     />
                   </div>
 
-                  {/* Letter Paper Inside Envelope Slot */}
                   <div
                     style={{
                       borderColor: strokeColor,
                       transform:
-                        envelopeSeq.stage === 'closed' ? 'translateY(34px) scale(0.84)' : undefined,
+                        envelopeSeq.stage === 'closed'
+                          ? 'translateY(34px) scale(0.84)'
+                          : undefined,
                       zIndex: envelopeSeq.stage === 'zooming' ? 40 : 15,
                     }}
                     className={`w-[84%] h-[82%] bg-white border-2 rounded-2xl p-4 shadow-xl flex flex-col justify-between ${
                       envelopeSeq.stage === 'opening'
                         ? 'animate-env-letter-slide'
                         : envelopeSeq.stage === 'zooming'
-                          ? 'animate-env-letter-zoom'
-                          : ''
+                        ? 'animate-env-letter-zoom'
+                        : ''
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -3940,20 +4614,15 @@ export default function KapsulProductionFlowApp() {
                       />
                     </div>
                     <div className="my-auto text-center">
-                      <div className="font-bold text-xs sm:text-sm text-zinc-900 line-clamp-2">
-                        {c.title}
-                      </div>
+                      <div className="font-bold text-xs sm:text-sm text-zinc-900 line-clamp-2">{c.title}</div>
                       <div className="mt-2 space-y-1.5 opacity-45">
                         <div className="h-1.5 bg-zinc-300 rounded-full w-4/5 mx-auto" />
                         <div className="h-1.5 bg-zinc-300 rounded-full w-3/5 mx-auto" />
                       </div>
                     </div>
-                    <div className="text-[10px] font-semibold text-zinc-400 text-center">
-                      Membuka surat...
-                    </div>
+                    <div className="text-[10px] font-semibold text-zinc-400 text-center">Membuka surat...</div>
                   </div>
 
-                  {/* Front Pocket */}
                   <svg
                     viewBox="0 0 320 208"
                     className={`absolute inset-0 w-full h-full z-20 pointer-events-none transition-opacity duration-300 ${
@@ -3970,12 +4639,10 @@ export default function KapsulProductionFlowApp() {
                     />
                   </svg>
 
-                  {/* Top 3D Flap */}
                   <div
                     style={{
                       transformOrigin: 'top center',
-                      transform:
-                        envelopeSeq.stage === 'closed' ? 'rotateX(0deg)' : 'rotateX(180deg)',
+                      transform: envelopeSeq.stage === 'closed' ? 'rotateX(0deg)' : 'rotateX(180deg)',
                       zIndex: envelopeSeq.stage === 'closed' ? 30 : 5,
                     }}
                     className={`absolute top-0 left-0 right-0 h-[58%] pointer-events-none transition-all duration-500 ease-in-out ${
@@ -4034,16 +4701,36 @@ export default function KapsulProductionFlowApp() {
           className="fixed inset-0 z-[105] flex items-end sm:items-center justify-center bg-zinc-950/50 backdrop-blur-xs p-0 sm:p-4"
         >
           {(() => {
-            const c =
-              activeCapsuleOrder.cards[activeModalCardKey] || DEFAULT_CARDS[activeModalCardKey];
+            const c = activeCapsuleOrder.cards[activeModalCardKey] || DEFAULT_CARDS[activeModalCardKey];
             const isNight = activeModalCardKey === 'malam';
+            const isSpecialLocked =
+              activeModalCardKey === 'special' && isSpecialCardTimeLocked(activeCapsuleOrder);
             const surfaceClass = isNight
               ? 'bg-[#1E1B4B] text-indigo-50 border-indigo-400'
               : isPinkCapsule
-                ? 'bg-[#FFF5F9] text-[#500724] border-[#EC4899]'
-                : 'bg-[#FFFDF5] text-[#3E2723] border-[#D97706]';
+              ? 'bg-[#FFF5F9] text-[#500724] border-[#EC4899]'
+              : 'bg-[#FFFDF5] text-[#3E2723] border-[#D97706]';
 
             const chosenFood = capsuleCustomFood.trim() || 'Ice Chocolate & Toast Hangat';
+            const countdown = getCountdownBreakdown(c.unlockAt);
+            const templateKey: PolaroidTemplateKey =
+              c.polaroidTemplate || (isPinkCapsule ? 'rose-love' : 'warm-amber');
+            const activeTpl = POLAROID_TEMPLATES[templateKey] || POLAROID_TEMPLATES['rose-love'];
+            const polaroidPhotos: string[] = [0, 1, 2].map(
+              (idx) =>
+                c.polaroidPhotos?.[idx] ||
+                (idx === 0 && c.polaroidImage ? c.polaroidImage : '') ||
+                createPolaroidMemorySVG(
+                  activeCapsuleOrder.theme,
+                  `${activeCapsuleOrder.senderName} & ${activeCapsuleOrder.recipientName}`,
+                  idx
+                )
+            );
+            const polaroidCaption =
+              c.polaroidCaption || `Kenangan Spesial • ${activeCapsuleOrder.recipientName}`;
+            const polaroidBackNote =
+              c.polaroidBackNote ||
+              `Terima kasih sudah hadir dan membuat setiap hari terasa lebih berarti. Selamat hari spesial kita!`;
 
             return (
               <div
@@ -4055,7 +4742,11 @@ export default function KapsulProductionFlowApp() {
                       <CapsuleMascot
                         theme={activeCapsuleOrder.theme}
                         mood={
-                          activeModalCardKey === 'capek' && capsuleEnergy >= 100 ? 'love' : 'normal'
+                          activeModalCardKey === 'capek' && capsuleEnergy >= 100
+                            ? 'love'
+                            : activeModalCardKey === 'special' && !isSpecialLocked
+                            ? 'love'
+                            : 'normal'
                         }
                       />
                     </div>
@@ -4073,18 +4764,218 @@ export default function KapsulProductionFlowApp() {
                   </button>
                 </div>
 
-                <div
-                  className={`${
-                    isNight
-                      ? 'bg-[#282463] border-indigo-400/40 text-indigo-100'
-                      : 'bg-white border-zinc-200 text-zinc-800'
-                  } border rounded-2xl p-4 font-sans-clean text-sm leading-relaxed space-y-2`}
-                >
-                  <p>{c.body}</p>
-                  <p className="font-sans text-xs font-bold opacity-75 pt-2">
-                    — {activeCapsuleOrder.senderName}
-                  </p>
-                </div>
+                {isSpecialLocked ? (
+                  <div className="bg-white border-2 border-amber-300 rounded-2xl p-5 text-center space-y-4 text-zinc-900">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold">
+                      <Lock className="w-3 h-3" />
+                      <span>TIME-LOCKED ANNIVERSARY CAPSULE</span>
+                    </div>
+
+                    <p className="text-xs text-zinc-600 leading-relaxed">
+                      Amplop & foto Polaroid rahasia dari{' '}
+                      <strong>{activeCapsuleOrder.senderName}</strong> masih terkunci rapat sampai
+                      tanggal spesial kalian tiba:
+                    </p>
+
+                    <div className="grid grid-cols-4 gap-2">
+                      {[
+                        { label: 'Hari', val: countdown.days },
+                        { label: 'Jam', val: countdown.hours },
+                        { label: 'Menit', val: countdown.minutes },
+                        { label: 'Detik', val: countdown.seconds },
+                      ].map((box) => (
+                        <div
+                          key={box.label}
+                          className="bg-amber-50/80 border border-amber-200 rounded-xl py-2.5 px-1"
+                        >
+                          <div className="font-mono text-lg font-extrabold text-amber-950">
+                            {String(box.val).padStart(2, '0')}
+                          </div>
+                          <div className="text-[10px] font-bold uppercase text-amber-800/80">
+                            {box.label}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {c.unlockAt && (
+                      <div className="text-[11px] font-mono text-zinc-400">
+                        Terbuka otomatis:{' '}
+                        {new Date(c.unlockAt).toLocaleString('id-ID', {
+                          dateStyle: 'medium',
+                          timeStyle: 'short',
+                        })}
+                      </div>
+                    )}
+
+                    <div className="pt-2 border-t border-dashed border-zinc-200">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          spawnHearts(e, activeCapsuleOrder.theme, 16);
+                          setSimulatedUnlockedSlugs((prev) => ({
+                            ...prev,
+                            [activeCapsuleOrder.slug]: true,
+                          }));
+                          showToast('Kapsul Anniversary terbuka! Tap foto Polaroid untuk membaliknya');
+                        }}
+                        className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-xs cursor-pointer"
+                      >
+                        <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                        <span>Simulasi Waktu Tiba (Buka Sekarang)</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div
+                      className={`${
+                        isNight
+                          ? 'bg-[#282463] border-indigo-400/40 text-indigo-100'
+                          : 'bg-white border-zinc-200 text-zinc-800'
+                      } border rounded-2xl p-4 font-sans-clean text-sm leading-relaxed space-y-2`}
+                    >
+                      <p>{c.body}</p>
+                      <p className="font-sans text-xs font-bold opacity-75 pt-2">
+                        — {activeCapsuleOrder.senderName}
+                      </p>
+                    </div>
+
+                    {activeModalCardKey === 'special' && (
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between text-xs font-bold px-1">
+                          <span className="inline-flex items-center gap-1.5">
+                            <Camera className="w-3.5 h-3.5" />
+                            <span>3-Grid Polaroid Strip ({activeTpl.name})</span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              spawnHearts(e, activeCapsuleOrder.theme, 10);
+                              setPolaroidFlipped((f) => !f);
+                            }}
+                            className="inline-flex items-center gap-1 text-[11px] underline cursor-pointer"
+                          >
+                            <RefreshCw className="w-3 h-3" />
+                            <span>{polaroidFlipped ? 'Lihat Strip Depan' : 'Balik Strip 3D'}</span>
+                          </button>
+                        </div>
+
+                        <div
+                          onClick={(e) => {
+                            spawnHearts(e, activeCapsuleOrder.theme, 12);
+                            setPolaroidFlipped((f) => !f);
+                          }}
+                          onMouseEnter={triggerHoverGlitter}
+                          className="polaroid-3d-scene w-full max-w-[270px] mx-auto h-[440px] cursor-pointer select-none"
+                        >
+                          <div className={`polaroid-3d-inner ${polaroidFlipped ? 'is-flipped' : ''}`}>
+                            {/* Front Face: 3-Grid Vertical Photobooth Polaroid Strip */}
+                            <div
+                              className={`polaroid-face ${activeTpl.frameBg} ${activeTpl.frameBorder} border-2 rounded-2xl p-3 pb-3.5 shadow-lg flex flex-col justify-between`}
+                            >
+                              <div className="flex items-center justify-between text-[9px] font-mono opacity-75 px-0.5">
+                                <span className={activeTpl.subTextColor}>
+                                  KAPSUL.ID • {activeCapsuleOrder.senderName.toUpperCase()} &{' '}
+                                  {activeCapsuleOrder.recipientName.toUpperCase()}
+                                </span>
+                                <Heart className="w-3 h-3 fill-rose-500 text-rose-500" />
+                              </div>
+
+                              <div className="grid grid-cols-1 gap-2 my-1.5">
+                                {polaroidPhotos.map((photoSrc, idx) => (
+                                  <div
+                                    key={idx}
+                                    className="w-full h-[106px] rounded-lg overflow-hidden bg-white p-0.5 shadow-2xs"
+                                  >
+                                    <img
+                                      src={photoSrc}
+                                      alt={`${polaroidCaption} #${idx + 1}`}
+                                      className="w-full h-full object-cover rounded-[6px]"
+                                    />
+                                  </div>
+                                ))}
+                              </div>
+
+                              <div className="pt-1 flex items-center justify-between gap-2">
+                                <span
+                                  className={`font-editorial-serif font-bold text-xs truncate ${activeTpl.textColor}`}
+                                >
+                                  {polaroidCaption}
+                                </span>
+                                <span className="shrink-0 inline-flex items-center gap-1 text-[9px] font-mono bg-white/85 text-zinc-700 px-2 py-0.5 rounded-full">
+                                  <RefreshCw className="w-2.5 h-2.5" />
+                                  <span>Flip</span>
+                                </span>
+                              </div>
+                            </div>
+
+                            {/* Back Face: Secret Handwritten Note */}
+                            <div
+                              className={`polaroid-face polaroid-back rounded-2xl p-6 shadow-lg border-2 flex flex-col justify-between text-center ${activeTpl.frameBg} ${activeTpl.frameBorder} ${activeTpl.textColor}`}
+                            >
+                              <div className="flex items-center justify-between text-[10px] font-mono opacity-75">
+                                <span>SECRET NOTE • POLAROID BACK</span>
+                                <Heart className="w-3.5 h-3.5 fill-rose-500 text-rose-500" />
+                              </div>
+
+                              <div className="my-auto px-1 space-y-3">
+                                <p className="font-editorial-serif italic text-sm sm:text-base font-semibold leading-relaxed">
+                                  “{polaroidBackNote}”
+                                </p>
+                                <div className="text-xs font-bold opacity-85">
+                                  — {activeCapsuleOrder.senderName}
+                                </div>
+                              </div>
+
+                              <div className="text-[10px] font-mono opacity-70">
+                                Tap lagi untuk kembali ke strip foto
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          disabled={downloadingPolaroid}
+                          onClick={(e) => {
+                            spawnHearts(e, activeCapsuleOrder.theme, 12);
+                            handleDownloadPrintablePolaroid(
+                              activeCapsuleOrder,
+                              polaroidPhotos,
+                              polaroidCaption,
+                              templateKey
+                            );
+                          }}
+                          className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-xs shadow-xs cursor-pointer"
+                        >
+                          <Download className="w-3.5 h-3.5 text-amber-300" />
+                          <span>
+                            {downloadingPolaroid
+                              ? 'Menyiapkan File Cetak...'
+                              : 'Download Polaroid (Siap Cetak PNG)'}
+                          </span>
+                        </button>
+
+                        {c.unlockAt && simulatedUnlockedSlugs[activeCapsuleOrder.slug] && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPolaroidFlipped(false);
+                              setSimulatedUnlockedSlugs((prev) => ({
+                                ...prev,
+                                [activeCapsuleOrder.slug]: false,
+                              }));
+                            }}
+                            className="w-full py-2 rounded-xl border border-zinc-300/80 bg-white/80 text-zinc-700 text-[11px] font-semibold cursor-pointer"
+                          >
+                            Kunci Kembali (Uji Tampilan Countdown)
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
 
                 {activeModalCardKey === 'kangen' && (
                   <div className="space-y-3">
@@ -4159,8 +5050,7 @@ export default function KapsulProductionFlowApp() {
                           <CapsuleMascot theme={activeCapsuleOrder.theme} mood="love" />
                         </div>
                         <p className="font-sans-clean text-xs font-semibold">
-                          "Energi 100% penuh! {activeCapsuleOrder.senderName} selalu bangga sama
-                          kamu"
+                          "Energi 100% penuh! {activeCapsuleOrder.senderName} selalu bangga sama kamu"
                         </p>
                         <button
                           type="button"
@@ -4216,7 +5106,7 @@ export default function KapsulProductionFlowApp() {
                         window.open(
                           `https://wa.me/${activeCapsuleOrder.waNumber}?text=${encodeURIComponent(msg)}`,
                           '_blank',
-                          'noopener,noreferrer',
+                          'noopener,noreferrer'
                         );
                       }}
                       className="w-full inline-flex items-center justify-center gap-1.5 py-3 rounded-2xl bg-zinc-900 text-white font-bold text-xs cursor-pointer"
@@ -4289,8 +5179,8 @@ export default function KapsulProductionFlowApp() {
               </div>
               <div className="text-2xl font-black text-rose-600">I am here for u ❤️</div>
               <p className="text-xs font-semibold text-zinc-700 mt-2 leading-relaxed">
-                Semua pikiran berisikmu udah dihancurkan. Tidur yang nyenyak ya,{' '}
-                {shredderFx.senderName} selalu ada buat kamu
+                Semua pikiran berisikmu udah dihancurkan. Tidur yang nyenyak ya, {shredderFx.senderName} selalu
+                ada buat kamu
               </p>
             </div>
           )}

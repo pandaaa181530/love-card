@@ -19,7 +19,7 @@ export default function SiteNav() {
         <Link href="/" className="home-link">
           Beranda
         </Link>
-        <Link href="/#demo">Demo Kapsul</Link>
+        <Link href="/demo/kapsul">Demo Kapsul</Link>
         <button
           type="button"
           className="theme-toggle grid place-items-center"

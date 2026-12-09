@@ -219,3 +219,31 @@
   transform-style: preserve-3d;
   animation: card3dFlipIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
+.polaroid-scene {
+  perspective: 1200px;
+}
+.polaroid-inner {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 700ms ease;
+}
+.polaroid-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+.polaroid-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.polaroid-back {
+  transform: rotateY(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .polaroid-inner {
+    transition: none;
+  }
+}

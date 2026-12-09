@@ -1,3 +1,5 @@
+import type { AnniversaryConfig } from '@/lib/anniversary';
+
 export type FlowStep = 'form' | 'admin' | 'capsule';
 
 export type ThemeMode = 'pasangan' | 'sahabat';
@@ -8,7 +10,7 @@ export type OrderStatus = 'pending' | 'published';
 
 export type AdminOrderFilter = 'all' | 'unverified' | 'published';
 
-export interface CardDetail {
+export interface CardDetail extends AnniversaryConfig {
   tag: string;
   title: string;
   body: string;
@@ -111,6 +113,7 @@ export function cloneDefaultCards(theme: ThemeMode = 'pasangan'): Record<CardKey
 }
 
 export interface CapsulePageProps {
+  demo?: boolean;
   page?: FlowStep;
   capsule?: CapsuleOrder;
   initialTheme?: ThemeMode;
